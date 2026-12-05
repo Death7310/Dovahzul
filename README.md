@@ -4,13 +4,14 @@
 
 **Unofficial fan project.** Not affiliated with, endorsed or sponsored by Bethesda Softworks, ZeniMax Media or Microsoft. The Elder Scrolls and Skyrim are trademarks of ZeniMax Media Inc. Dragon-language text from the games belongs to its owners and is quoted here for study and commentary.
 
-This repository holds research and a design proposal for a free, offline app that would teach the dragon language of *The Elder Scrolls V: Skyrim* and extend it under published rules. No app exists yet.
+This repository holds the research, the design and the app: a free, offline reader and reference for the dragon language of *The Elder Scrolls V: Skyrim*, to be extended under published rules.
 
 ## What is here
 
 | Path | Contents |
 |---|---|
-| `docs/design-proposal.md` | The design proposal, awaiting the owner's decisions |
+| `app/` | The app: first release, a reader and reference. See `app/ARCHITECTURE.md` |
+| `docs/design-proposal.md` | The design proposal |
 | `research/01` to `15` | Research reports, each with a checked reference list in `research/refs/` |
 | `research/data/` | Data extracted from the wiki snapshot; see its `README.md` |
 | `research/sources/uesp/` | The wiki snapshot the data was built from; see `ATTRIBUTION.md` there |
@@ -29,7 +30,9 @@ The project's own work is licensed as follows: program code under the GNU Genera
 
 ## Status
 
-Research is complete. The project owner is ruling on the design one decision at a time; `docs/decisions-log.md` records each ruling. No app exists yet. Nothing here is legal advice.
+Research is complete. The project owner rules on the design one decision at a time; `docs/decisions-log.md` records each ruling. The first release of the app is built (`app/`): the dictionary, the runes, the 64 word-wall inscriptions explained word by word, and the settings, working with no connection. The rune drawings are not finished: until the project has a reference picture to draw from, each rune shows as a marked stand-in. Nothing here is legal advice.
+
+To build the app: Node 22, then in `app/` run `npm ci` and `npm run build`; the result is in `app/dist/`. `npm test` and `npm run smoke` check it.
 
 ## Contact
 

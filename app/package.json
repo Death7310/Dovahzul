@@ -14,9 +14,9 @@
     "build": "npm run packs && npm run typecheck && vite build",
     "build:without-game-texts": "node scripts/build-packs.mjs --without-game-texts && npm run typecheck && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "node scripts/build-packs.mjs --quiet && vitest run",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "glyph-sheet": "node scripts/render-glyph-sheet.mjs"
+    "smoke": "node tests/smoke.mjs"
   },
   "dependencies": {
     "preact": "11.2.0"

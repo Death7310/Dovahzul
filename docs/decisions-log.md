@@ -32,7 +32,8 @@ Items 1 to 15 arise from the Dragon Language Dictionary, Fifth Edition (Thuum.or
 | 21 | A9, where invented words appear | Ruled 2026-11-23: both kinds of content on by default, with a setting to remove either |
 | 22 | A10, a lawyer's review | Declined 2026-11-23: the open licences are attached and the project goes ahead |
 | 23 | Go-ahead to build and release | Given by the owner 2026-11-23 |
-| 24 on | The order of sources where the game is silent (the part of A8 still open); further rulings on the language; the tasks only the owner can do | Queued |
+| 24 | The first build: what it does, and what it needs from the owner | Built 2026-12-05; four items wait on the owner (section 24) |
+| 25 on | The order of sources where the game is silent (the part of A8 still open); further rulings on the language; the tasks only the owner can do | Queued |
 
 ## 1. Where the dictionary is kept, and the public repository
 
@@ -338,6 +339,21 @@ Said to the owner in reply: being free of charge lowers the risk and does not re
 - **Access granted the same day:** the wiki's image server, so that reference pictures of the 34 runes can be viewed. The pictures are for measuring only and are not put in the repository; the project's runes are drawn fresh.
 
 **What still needs the owner**, none of it holding up the start of building: the macOS and Android versions of the owner's devices; turning on the website for the repository when the first version is ready, which is the act that makes it public; testing on the owner's own devices; and, for standalone programs later, the accounts and fees set out under item 18.
+
+## 24. The first build (stage A)
+
+**Built 2026-12-05** under `app/`; `app/ARCHITECTURE.md` describes it. It is the reader and reference of the go-ahead: the dictionary (711 entries, each with its label and where its meaning comes from), the rune chart and converter, the 64 word-wall inscriptions with every word explained, settings with the two content switches on by default, backup and restore, and the notices. It installs from the browser and works with no connection. Unit tests (46) and a browser test at phone and desktop width, including a reload with the network off, pass. A build without the game texts also works.
+
+How the rulings were applied, where the data needed a reading:
+- **Spelling variants.** The ten cases in `spelling.json`, the six variant rows of `word-status.json`, and Him as a variant of Hin (ruling G07-possession) are shown as variants that point to their standard word. Thuri, which `spelling.json` makes the standard of thurri but which has no wiki row, is shown as a recorded form of thur with the ending -i.
+- **The meaning of record** is the one in `meanings.json`, credited to the Fifth Edition or the wiki where its text matches theirs, and otherwise shown as the project's choice from the sources listed.
+- **Inscription words.** Of 1,122 words in the 64 inscriptions, 1,108 are read straight from the dictionary, 9 by the rulings on endings, and 5 are shown as "not yet explained" rather than guessed: ahtiir, bormahil, draa (how the book Myth no More writes drey in runes), moron, unlaad. Names the wiki reads in the inscriptions but the dictionary lacks are shown as names.
+
+**What needs the owner:**
+1. **Reference pictures of the 34 runes.** The access granted under item 23 was not enough: the wiki's image server answers automated requests with a bot check, which this project does not try to get around. No other reference was reachable, and the dictionary file holds no pictures. Until there is a reference, every rune is shown as a dashed tile with its Latin letters, each screen with runes says so, and practice stays closed. The simplest fix: the owner opens the wiki's Lore:Dragon Alphabet page (or the in-game book) in a browser, takes screenshots of the 34 runes, and adds them to the conversation. They are used for measuring only and not put in the repository; the project's runes are drawn fresh from them.
+2. **Seven wiki rows that hold two spellings with no ruling on which is standard:** Daan / Daanii, Hadrim / Hahdrim, Midrot / Midun, Pahklok / Pahlok (the wiki itself calls Pahklok a typo), Unslaad / Unahzaal (the wiki says Unslaad is the more common form), Vahzah / Vazah, Vokri / Vokrii. Until ruled, each spelling is its own entry with the row's label and a note saying the question is open. The rule of proposal 5 (the developer notes or the guide first, then the commonest in game text) would settle most of them.
+3. **A flaw in the research data:** in `meanings.json` the meaning of record for Unslaad, Unahzaal has a remark run into it ("…EternalUnslaad is the more common form."). The research file is left as it is; the app shows the meaning and the remark apart. It should be corrected at the source.
+4. **Publishing.** Making the app public is the owner's act: turning on the repository's website (GitHub Pages), or approving a release.
 
 ## Evidence notes for the queued proposals
 

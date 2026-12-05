@@ -1,0 +1,6 @@
+{
+  "ready": false,
+  "why_not_ready": "The rune shapes must be drawn by eye from a reference picture of the 34 runes. The wiki's pictures could not be fetched (its image server answers automated requests with a bot check), and no other reference was available. Until a reference is supplied, every rune is shown as a marked stand-in tile with its Latin letters.",
+  "box": 100,
+  "runes": {}
+}

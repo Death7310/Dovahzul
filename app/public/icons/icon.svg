@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Zu'u Tinvaak Dovah">
+  <!-- SPDX-License-Identifier: GPL-3.0-or-later. Placeholder icon drawn for this project; not taken from any game. -->
+  <rect width="512" height="512" rx="96" fill="#16181d"/>
+  <path d="M148 132h216v44L212 336h152v44H148v-44l152-160H148z" fill="#e8dcc0"/>
+</svg>
