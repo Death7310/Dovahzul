@@ -32,7 +32,7 @@ Items 1 to 15 arise from the Dragon Language Dictionary, Fifth Edition (Thuum.or
 | 21 | A9, where invented words appear | Ruled 2026-11-23: both kinds of content on by default, with a setting to remove either |
 | 22 | A10, a lawyer's review | Declined 2026-11-23: the open licences are attached and the project goes ahead |
 | 23 | Go-ahead to build and release | Given by the owner 2026-11-23 |
-| 24 | The first build: what it does, and what it needs from the owner | Built 2026-12-05; four items wait on the owner (section 24) |
+| 24 | The first build: what it does, and what it needs from the owner | Built 2026-12-05; the owner answered all four items 2026-12-06 (section 24). Publishing waits on one setting the owner switches on |
 | 25 on | The order of sources where the game is silent (the part of A8 still open); further rulings on the language; the tasks only the owner can do | Queued |
 
 ## 1. Where the dictionary is kept, and the public repository
@@ -349,11 +349,23 @@ How the rulings were applied, where the data needed a reading:
 - **The meaning of record** is the one in `meanings.json`, credited to the Fifth Edition or the wiki where its text matches theirs, and otherwise shown as the project's choice from the sources listed.
 - **Inscription words.** Of 1,122 words in the 64 inscriptions, 1,108 are read straight from the dictionary, 9 by the rulings on endings, and 5 are shown as "not yet explained" rather than guessed: ahtiir, bormahil, draa (how the book Myth no More writes drey in runes), moron, unlaad. Names the wiki reads in the inscriptions but the dictionary lacks are shown as names.
 
-**What needs the owner:**
-1. **Reference pictures of the 34 runes.** The access granted under item 23 was not enough: the wiki's image server answers automated requests with a bot check, which this project does not try to get around. No other reference was reachable, and the dictionary file holds no pictures. Until there is a reference, every rune is shown as a dashed tile with its Latin letters, each screen with runes says so, and practice stays closed. The simplest fix: the owner opens the wiki's Lore:Dragon Alphabet page (or the in-game book) in a browser, takes screenshots of the 34 runes, and adds them to the conversation. They are used for measuring only and not put in the repository; the project's runes are drawn fresh from them.
-2. **Seven wiki rows that hold two spellings with no ruling on which is standard:** Daan / Daanii, Hadrim / Hahdrim, Midrot / Midun, Pahklok / Pahlok (the wiki itself calls Pahklok a typo), Unslaad / Unahzaal (the wiki says Unslaad is the more common form), Vahzah / Vazah, Vokri / Vokrii. Until ruled, each spelling is its own entry with the row's label and a note saying the question is open. The rule of proposal 5 (the developer notes or the guide first, then the commonest in game text) would settle most of them.
-3. **A flaw in the research data:** in `meanings.json` the meaning of record for Unslaad, Unahzaal has a remark run into it ("…EternalUnslaad is the more common form."). The research file is left as it is; the app shows the meaning and the remark apart. It should be corrected at the source.
-4. **Publishing.** Making the app public is the owner's act: turning on the repository's website (GitHub Pages), or approving a release.
+**What needed the owner, and the owner's answers (2026-12-06):**
+1. **Reference pictures of the 34 runes.** The access granted under item 23 was not enough: the wiki's image server answers automated requests with a bot check, which this project does not try to get around. *Answered:* the owner supplied a screenshot of the rune table on the wiki's Lore:Dragon Alphabet page. **Done.** Each rune is now drawn by the project from six kinds of claw mark (`app/src/glyphs/shapes.ts`); only where each mark sits and which way it runs was measured from the screenshot. The wiki draws that table with its own web font; no font file and no outline data were opened. The screenshot is not in the repository. Practice is open.
+2. **Seven wiki rows that hold two spellings with no ruling on which is standard.** *Ruled:* "just treat them as dialectical differences." **Done.** In `spelling.json` (`dialect_forms`), as an exception to the one-standard-spelling rule for these seven words only: each spelling is correct, neither is a variant, both share the row's meaning, and the course and forge accept either. Each word page links the other spelling. Found while applying it, and shown on the word pages: three of the fourteen spellings never occur in game text (Hadrim, Midrot, Vokri; they come from the guide and the wiki row); the wiki calls Pahklok a typo, and the Fifth Edition has no heading for Pahklok, Hadrim, Daanii, Vazah or Vokri. The owner may want to look again at Pahklok in particular.
+
+   | Row | Meaning | In game text |
+   |---|---|---|
+   | Daan, Daanii | doom | 3, 2 |
+   | Hadrim, Hahdrim | mind | 0, 1 |
+   | Midrot, Midun | loyalty | 0, 1 |
+   | Pahklok, Pahlok | arrogance, arrogant | 1, 3 |
+   | Unslaad, Unahzaal | unending, ceaseless, eternal | 18, 1 |
+   | Vahzah, Vazah | true | 2, 1 |
+   | Vokri, Vokrii | restore | 0, 4 |
+3. **The remark run into the meaning of Unslaad, Unahzaal.** *Ruled:* "fix it." **Done, at the source.** The fault was in the wiki parser: a remark the wiki prints in small type straight after a footnote was joined to the word before it. That happened on seven rows (Un, Unslaad, Us, Vaal, Vaaz, Voth, Wah). `tools/ingest/parse_lexicon.py` now keeps such a remark apart, and its independent check in `verify_counts.py` applies the same rule. `tools/reconcile/build_meanings.py` keeps a small-print note out of a meaning of record and records it as `wiki_note`; only Unslaad, Unahzaal is affected: "Unending/Ceaseless/Eternal", with the note "Unslaad is the more common form." Every other derived research file was regenerated and compared: none changed except the input hash recorded in `canon-phonotactics.json`.
+4. **Publishing.** *Ruled:* "make it public." The repository is already public. The site is published by `.github/workflows/pages.yml`: on every push to the default branch it runs the tests, builds the app and puts it on GitHub Pages. **Waiting on one setting:** GitHub lets only the owner turn Pages on, and this project's access cannot change the setting. The owner opens the repository on GitHub, Settings, Pages, and under "Build and deployment" sets Source to "GitHub Actions"; then re-runs the workflow (Actions, "Publish the app", Run workflow). The app's address will then be https://death7310.github.io/Dovahzul/.
+
+Also fixed while finishing: in practice, answering a question could change the question being answered, because recording the answer picked a new rune. The question now stays fixed until "Next". Unit tests: 51; the browser test now also checks practice and a dialect word page.
 
 ## Evidence notes for the queued proposals
 

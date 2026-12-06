@@ -5,7 +5,7 @@
     "revid": 3619598,
     "timestamp": "2026-08-24T09:44:44Z",
     "license": "Attribution-ShareAlike 2.5 License",
-    "generated_by": "tools/ingest/parse_lexicon.py 1.0.1 (input saved by tools/ingest/fetch_lexicon.py)",
+    "generated_by": "tools/ingest/parse_lexicon.py 1.0.2 (input saved by tools/ingest/fetch_lexicon.py)",
     "license_url": "https://en.uesp.net/wiki/UESPWiki:Copyright_and_Ownership",
     "license_deed_url": "http://creativecommons.org/licenses/by-sa/2.5/",
     "page_url": "https://en.uesp.net/wiki/Lore:Dragon_Language",
@@ -20945,7 +20945,7 @@
       "word_forms": [
         "Un"
       ],
-      "definition_text": "OurUsed less often than the -u suffix.",
+      "definition_text": "Our Used less often than the -u suffix.",
       "senses": [
         {
           "text": "Our",
@@ -21046,7 +21046,7 @@
         "Unslaad",
         "Unahzaal"
       ],
-      "definition_text": "Unending/Ceaseless/EternalUnslaad is the more common form.",
+      "definition_text": "Unending/Ceaseless/Eternal Unslaad is the more common form.",
       "senses": [
         {
           "text": "Unending",
@@ -21151,7 +21151,7 @@
       "word_forms": [
         "Us"
       ],
-      "definition_text": "Before, in front ofNot \"before\" chronologically. Qiilan us dilon: bow before the dead.",
+      "definition_text": "Before, in front of Not \"before\" chronologically. Qiilan us dilon: bow before the dead.",
       "senses": [
         {
           "text": "Before",
@@ -21330,7 +21330,7 @@
       "word_forms": [
         "Vaal"
       ],
-      "definition_text": "BayAs in \"hold at bay\".",
+      "definition_text": "Bay As in \"hold at bay\".",
       "senses": [
         {
           "text": "Bay",
@@ -21421,7 +21421,7 @@
       "word_forms": [
         "Vaaz"
       ],
-      "definition_text": "Tear, ripNot lacrymal tears.",
+      "definition_text": "Tear, rip Not lacrymal tears.",
       "senses": [
         {
           "text": "Tear",
@@ -22819,7 +22819,7 @@
       "word_forms": [
         "Voth"
       ],
-      "definition_text": "WithShould be avoided.",
+      "definition_text": "With Should be avoided.",
       "senses": [
         {
           "text": "With",
@@ -23181,7 +23181,7 @@
       "word_forms": [
         "Wah"
       ],
-      "definition_text": "To(both as preposition and verb infinitive form)",
+      "definition_text": "To (both as preposition and verb infinitive form)",
       "senses": [
         {
           "text": "To",

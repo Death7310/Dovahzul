@@ -27,7 +27,6 @@ function shuffle<T>(xs: T[], rnd: () => number): T[] {
 export function PracticeScreen() {
   const { progress, setProgress } = useApp();
   const [mode, setMode] = useState<'rune-to-letters' | 'letters-to-rune'>('rune-to-letters');
-  const [round, setRound] = useState(0);
   const [answer, setAnswer] = useState<RuneId | null>(null);
 
   // Unlock the next group once every rune of the groups so far is in box 2 or higher.
@@ -37,14 +36,17 @@ export function PracticeScreen() {
     return PRACTICE_ORDER.slice(0, Math.min(n, PRACTICE_ORDER.length));
   }, [progress]);
 
-  // The rune asked: the one in the lowest box, least recently seen; a little randomness between equals.
-  const { target, choices } = useMemo(() => {
+  // The rune asked: the one in the lowest box; a little randomness between equals. The question is fixed for the round:
+  // answering changes the progress, and that must not change the question being answered.
+  const pick = (from: RuneId[]) => {
     const rnd = Math.random;
-    const sorted = shuffle(unlocked, rnd).sort((a, b) => (progress.runes[a]?.box ?? 0) - (progress.runes[b]?.box ?? 0));
+    const sorted = shuffle(from, rnd).sort((a, b) => (progress.runes[a]?.box ?? 0) - (progress.runes[b]?.box ?? 0));
     const t = sorted[0] ?? 'O';
     const others = shuffle(RUNE_IDS.filter((r) => r !== t), rnd).slice(0, 3);
     return { target: t, choices: shuffle([t, ...others], rnd) };
-  }, [round, unlocked]);
+  };
+  const [question, setQuestion] = useState(() => pick(unlocked));
+  const { target, choices } = question;
 
   if (!GLYPHS_READY) {
     return (
@@ -66,7 +68,7 @@ export function PracticeScreen() {
   };
   const next = () => {
     setAnswer(null);
-    setRound(round + 1);
+    setQuestion(pick(unlocked));
   };
   const known = PRACTICE_ORDER.filter((r) => (progress.runes[r]?.box ?? 0) >= 3).length;
 

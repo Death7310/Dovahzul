@@ -97,6 +97,36 @@ describe('labels follow the rulings', () => {
       expect(s?.kind, e.key).not.toBe('variant');
     }
   });
+  it('the seven dialect rows give two correct spellings of one word, each pointing at the other, with one meaning', () => {
+    const t = new Map(thuum.words.map((w) => [w.key, w]));
+    const w = new Map(wiki.words.map((x) => [x.key, x]));
+    const meaningOf = (k: string) => {
+      const e = byKey.get(k)!;
+      return e.meaningFrom === 'thuum' ? t.get(k)?.definition : e.meaningFrom === 'wiki' ? w.get(k)?.wording : e.meaning;
+    };
+    const groups = project.spelling.dialectForms.groups;
+    expect(groups.map((g) => g.forms.map((f) => f.key))).toEqual([
+      ['daan', 'daanii'], ['hadrim', 'hahdrim'], ['midrot', 'midun'], ['pahklok', 'pahlok'], ['unslaad', 'unahzaal'], ['vahzah', 'vazah'], ['vokri', 'vokrii'],
+    ]);
+    for (const g of groups) {
+      const [a, b] = g.forms.map((f) => f.key) as [string, string];
+      for (const [k, other] of [[a, b], [b, a]] as const) {
+        const e = byKey.get(k);
+        expect(e?.kind, k).toBe('word');
+        expect(e?.variantOf, k).toBeNull();
+        expect(e?.dialectForms, k).toEqual([other]);
+        expect(e?.note, k).toMatch(/^A dialect form/);
+      }
+      expect(meaningOf(a), g.wikiRow).toBeTruthy();
+      expect(meaningOf(a), g.wikiRow).toBe(meaningOf(b));
+    }
+    expect(project.entries.filter((e) => e.dialectForms).length).toBe(14);
+    expect(project.entries.some((e) => /has not ruled/.test(e.note ?? ''))).toBe(false);
+  });
+  it('keeps the wiki\'s small-print remark out of the meaning of Unslaad', () => {
+    expect(wiki.words.find((x) => x.key === 'unslaad')?.wording).toBe('Unending/Ceaseless/Eternal');
+    expect(byKey.get('unslaad')?.note).toContain('Unslaad is the more common form');
+  });
   it('every meaning of record can be found in the pack it is credited to', () => {
     const t = new Map(thuum.words.map((w) => [w.key, w]));
     const w = new Map(wiki.words.map((x) => [x.key, x]));

@@ -20,10 +20,11 @@ Stack: Node 22, TypeScript (strict), Vite, Preact, vitest, vite-plugin-pwa. Depe
 | Path | What |
 |---|---|
 | `scripts/build-packs.mjs` | Research data to packs. Deterministic; prints notes on anything in the data that did not fit |
+| `scripts/render-glyph-sheet.ts` | Draws every rune on one sheet, for checking the drawings by eye |
 | `public/packs/` | The packs (generated, not committed) |
 | `src/types.ts` | Every shared type and constant |
 | `src/engine/` | Pure functions, no DOM: word key, spelling units, runes, dictionary join, analysis, search |
-| `src/glyphs/` | `Rune` and `RuneText`, drawn from the project's own skeletons in `glyphs.json` |
+| `src/glyphs/` | `Rune` and `RuneText`, drawn from the project's own claw marks (`glyphs.json`, `shapes.ts`) |
 | `src/store/` | Settings, practice progress, backup and restore, storage persistence, pack loading, `useApp()` |
 | `src/ui/` | One folder per part: `home`, `dictionary`, `read`, `runes`, `settings`, `about`, plus `shell` and `common` |
 | `tests/` | Unit tests, and `smoke.mjs` for the browser |
@@ -66,9 +67,13 @@ Measured on the 64 inscriptions (1,122 words): 1,108 read directly from the dict
 
 ## 6. Runes
 
-`Rune` draws one rune as inline SVG from a skeleton of claw strokes and dots in a 100 × 100 box, in the current text colour, scaling with the font size, with its Latin letters as its accessible name. `RuneText` draws a run of rune tokens with one accessible name for the whole.
+`Rune` draws one rune as inline SVG in a 100 × 100 box, in the current text colour, scaling with the font size, with its Latin letters as its accessible name. `RuneText` draws a run of rune tokens with one accessible name for the whole.
 
-The skeletons in `src/glyphs/glyphs.json` are to be drawn by eye from a reference picture, never from a font or anyone's outline data. **They are not drawn yet** (`"ready": false`): the wiki's reference pictures could not be fetched, because its image server answers automated requests with a bot check. Until a reference is supplied, each rune shows as a dashed stand-in tile with its letters, every screen with runes says so, and practice stays closed.
+Each rune in `src/glyphs/glyphs.json` is a list of claw marks; `src/glyphs/shapes.ts` turns each mark into a path. There are six kinds of mark: a rising slash, a falling slash, a nail (flat head, tapering stem; a tick is a small one), a stem standing on a foot, a level bar (thick at the right; `rbar` thick at the left) and the dot. The shapes are the project's own. Only where each mark sits and which way it runs was measured, by eye, from a screenshot of the rune table on the wiki's *Lore:Dragon Alphabet* page that the owner supplied in December 2026 (`source` in the file says so). The screenshot is not in the repository, and no font file or outline data was opened.
+
+To check them by eye, `node --experimental-strip-types scripts/render-glyph-sheet.ts <out.png> [--ref <dir>]` draws all 34 runes on one sheet (next to cropped reference cells, if given) for checking by eye. The tests check that the 34 runes of `research/data/dragon-alphabet.json` are all drawn, that every mark stays inside the box, and that no two runes are drawn alike.
+
+If a rune had no drawing it would show as a dashed stand-in tile with its letters, screens with runes would say so, and practice would stay closed (`GLYPHS_READY`). With all 34 drawn, none of that shows.
 
 ## 7. Routes (hash routing, `src/ui/shell/router.ts`)
 
@@ -81,3 +86,7 @@ Settings and practice progress live in `localStorage` under `ztd.settings.v1` an
 ## 9. Offline
 
 The service worker precaches the app and all packs. After the first visit the app reloads and works with the network off (checked by `npm run smoke`). The base path is relative, so the app works from a sub-path and inside a wrapped program.
+
+## 10. Publishing
+
+`.github/workflows/pages.yml` runs `npm ci`, `npm test` and `npm run build` on every push to the default branch that touches `app/` or `research/data/`, and publishes `app/dist/` on GitHub Pages (<https://death7310.github.io/Dovahzul/>). Pages must be switched on once by the repository owner, with GitHub Actions as its source.

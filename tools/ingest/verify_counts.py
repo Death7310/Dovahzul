@@ -130,7 +130,8 @@ def lexicon():
         if names != e["refs"]:
             bad["refs"] += 1
             examples.append(("refs", line, e["refs"]))
-        plain = squash(re.sub(r"</?small>", "", strip_templates(rest)))
+        # a small-print remark straight after a footnote stands apart from the word before it
+        plain = squash(re.sub(r"</?small>", "", strip_templates(re.sub(r"\}\}<small>", "}} <small>", rest))))
         plain = squash(re.sub(r"''+", "", plain))
         plain = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", plain)
         plain = re.sub(r"\s+([,.;)])", r"\1", plain)

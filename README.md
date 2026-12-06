@@ -30,9 +30,11 @@ The project's own work is licensed as follows: program code under the GNU Genera
 
 ## Status
 
-Research is complete. The project owner rules on the design one decision at a time; `docs/decisions-log.md` records each ruling. The first release of the app is built (`app/`): the dictionary, the runes, the 64 word-wall inscriptions explained word by word, and the settings, working with no connection. The rune drawings are not finished: until the project has a reference picture to draw from, each rune shows as a marked stand-in. Nothing here is legal advice.
+Research is complete. The project owner rules on the design one decision at a time; `docs/decisions-log.md` records each ruling. The first release of the app is built (`app/`): the dictionary, the runes, the 64 word-wall inscriptions explained word by word, and the settings, working with no connection. The runes are the project's own drawings, with each mark placed by measuring a picture of the rune table. Nothing here is legal advice.
 
 To build the app: Node 22, then in `app/` run `npm ci` and `npm run build`; the result is in `app/dist/`. `npm test` and `npm run smoke` check it.
+
+The app is published at <https://death7310.github.io/Dovahzul/> by `.github/workflows/pages.yml`, which tests, builds and publishes it on every push to the default branch. It goes live once GitHub Pages is switched on for the repository (Settings, Pages, Source: GitHub Actions).
 
 ## Contact
 

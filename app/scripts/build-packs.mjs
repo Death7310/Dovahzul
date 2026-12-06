@@ -101,6 +101,9 @@ const RULED_STANDARD = {
   him: { standard: 'hin', basis: 'grammar ruling G07-possession: Hin is the standard "your"; Him occurs once in the game and is a rare variant' },
 };
 
+/** Rows whose spellings are dialect forms of one word, by the owner's ruling (spelling.json dialect_forms). */
+const DIALECT = new Map((spelling.dialect_forms?.groups ?? []).map((g) => [g.wiki_row, g]));
+
 const entries = new Map();
 const wikiWords = new Map();
 const thuumSenses = new Map();
@@ -119,7 +122,7 @@ function blankEntry(key, display) {
   return {
     key, display, kind: 'word', label: 'game', content: 'game', mayBuildOn: null, singleSource: false, laterGame: null,
     meaningFrom: null, meaning: null, wordClass: null, settled: null, checked: null, doubt: null, note: null,
-    variantOf: null, variantBasis: null, parts: null, wikiRow: null,
+    variantOf: null, variantBasis: null, dialectForms: null, parts: null, wikiRow: null,
   };
 }
 
@@ -148,7 +151,9 @@ for (const row of status.words) {
   const bracket = /\(([a-z]+)\)$/.exec(row.word);
   const keys = spellings.map(wordKey);
   const ruledVariant = keys.filter((k) => RULED_STANDARD[k] && keys.includes(RULED_STANDARD[k].standard));
-  const unruledSplit = spellings.length > 1 && ruledVariant.length === 0;
+  const dialect = spellings.length > 1 ? (DIALECT.get(row.word) ?? null) : null;
+  const unruledSplit = spellings.length > 1 && ruledVariant.length === 0 && !dialect;
+  if (unruledSplit) problems.push(`${row.word}: two spellings in one row with no ruling between them; each kept as its own entry`);
   const senses = splitSenses(m);
 
   spellings.forEach((sp, i) => {
@@ -185,7 +190,12 @@ for (const row of status.words) {
       e.kind = grade === 'reserved' ? 'reserved' : grade === 'name' ? 'name' : grade === 'recorded_form' ? 'recorded_form' : 'word';
       if (typeOf.get(key)?.class === 'prefix') e.kind = 'affix';
       let record = m?.meaning_of_record ?? null;
-      if (unruledSplit) {
+      if (dialect) {
+        // By the owner's ruling the spellings are dialect forms of one word: each is correct, and they share the row's meaning.
+        e.dialectForms = keys.filter((k) => k !== key);
+        const others = spellings.filter((_, j) => j !== i).map(cap).join(', ');
+        e.note = `A dialect form: also written ${others}. By the owner's ruling the spellings in this wiki row are dialect forms of one word, and each is correct. ${dialect.sources_say}`;
+      } else if (unruledSplit) {
         // The project has not ruled whether these spellings are one word. Each keeps its own source's meaning.
         record = m?.printed_in_copy ? record : (feDefinition(key) ?? record);
         const others = spellings.filter((_, j) => j !== i).map(cap).join(', ');
@@ -198,10 +208,18 @@ for (const row of status.words) {
         record = glued[1];
         e.note = `${e.note ? `${e.note} ` : ''}The wiki adds: ${glued[2]}`;
       }
-      const r = resolveMeaning(record, key, lex?.definition_text, unruledSplit ? null : m?.wiki_wording);
+      // A remark the wiki prints in small type after the meaning is kept out of it (meanings.json wiki_note).
+      if (m?.wiki_note && !(e.note ?? '').includes(m.wiki_note.replace(/\.$/, ''))) e.note = `${e.note ? `${e.note} ` : ''}The wiki adds: ${m.wiki_note}`;
+      const wikiText = m?.wiki_note && lex?.definition_text?.endsWith(m.wiki_note) ? lex.definition_text.slice(0, -m.wiki_note.length).trim() : lex?.definition_text;
+      const r = resolveMeaning(record, key, wikiText, unruledSplit ? null : m?.wiki_wording);
       e.meaningFrom = r.from;
       e.meaning = r.meaning;
       if (e.meaningFrom === 'wiki') wikiWords.set(key, { wording: r.wiki });
+      if (dialect && e.meaningFrom === 'project') {
+        // The meaning is the Fifth Edition's definition under the other spelling: say so.
+        const via = e.dialectForms.find((k) => !m?.printed_in_copy && feDefinition(k) !== null && norm(feDefinition(k)) === norm(record));
+        if (via) e.note += ` The meaning is the Fifth Edition's definition under ${cap(spellings[keys.indexOf(via)])}.`;
+      }
       if (row.parts) {
         e.parts = row.parts;
         formParts.push(e);
@@ -211,10 +229,13 @@ for (const row of status.words) {
     // The wiki pack: one WikiWord per spelling of the row.
     const w = wikiWords.get(key) ?? { wording: null };
     if (w.wording === null && !unruledSplit && e.kind !== 'variant' && m?.wiki_wording) w.wording = m.wiki_wording;
-    wikiWords.set(key, { key, row: row.word, wording: w.wording, otherSenses: i === 0 || unruledSplit ? senses.wiki : [], page: 0 });
-    if (senses.thuum.length && (i === 0 || unruledSplit)) thuumSenses.set(key, senses.thuum);
+    const shared = i === 0 || unruledSplit || dialect !== null;
+    wikiWords.set(key, { key, row: row.word, wording: w.wording, otherSenses: shared ? senses.wiki : [], page: 0 });
+    if (senses.thuum.length && shared) thuumSenses.set(key, senses.thuum);
   });
 }
+
+for (const r of DIALECT.keys()) if (!status.words.some((w) => w.word === r)) problems.push(`dialect ruling names the row ${r}, which the wiki dictionary does not have`);
 
 /* ---------- 2. entries the Fifth Edition adds (lexicon-additions.json) ---------- */
 
@@ -425,6 +446,16 @@ const spellingRules = {
     notDecided: ap.not_decided,
   },
   unexplained: (spelling.unexplained_forms ?? []).map((u) => ({ form: u.form, note: u.note })),
+  dialectForms: {
+    ruling: spelling.dialect_forms.ruling,
+    whatItMeans: spelling.dialect_forms.what_it_means,
+    groups: spelling.dialect_forms.groups.map((g) => ({
+      wikiRow: g.wiki_row,
+      meaning: g.meaning,
+      forms: g.forms.map((f) => ({ key: wordKey(f.form), display: f.form, inGameText: f.occurs_in_game_text })),
+      sourcesSay: g.sources_say,
+    })),
+  },
 };
 
 function toForm(f) {
@@ -535,6 +566,7 @@ const wikiTexts = walls.map((t) => ({
 const projectEntries = [...entries.values()].sort(byKey);
 for (const e of projectEntries) {
   if (e.kind === 'variant' && !entries.has(e.variantOf)) problems.push(`variant ${e.key} points at missing ${e.variantOf}`);
+  for (const d of e.dialectForms ?? []) if (!entries.get(d)?.dialectForms?.includes(e.key)) problems.push(`dialect form ${e.key} points at ${d}, which does not point back`);
   if (e.meaningFrom === 'thuum' && !thuumWords.some((w) => w.key === e.key && w.definition)) problems.push(`${e.key}: meaning from thuum but no definition there`);
   if (e.meaningFrom === 'wiki' && !wikiWords.get(e.key)?.wording) problems.push(`${e.key}: meaning from wiki but no wording there`);
 }

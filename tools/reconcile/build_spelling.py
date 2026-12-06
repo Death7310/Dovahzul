@@ -34,6 +34,23 @@ out_cases = []
 for std, meaning, basis, variants in CASES:
     out_cases.append({'standard': std, 'meaning': meaning, 'basis': basis, 'standard_occurs_in_game_text': occ(std),
                       'variants': [{'form': v, 'from': where, 'occurs_in_game_text': occ(v)} for v, where in variants]})
+# Owner's ruling of 2026-12-06 (decisions log, section 24): the seven wiki rows that list two spellings with no
+# ruling between them are dialect differences. Each group: the wiki row, its spellings in the row's order, what the sources say.
+DIALECT = [
+    ('Daan, Daanii', 'doom', 'The Fifth Edition has a heading for Daan only.'),
+    ('Hadrim, Hahdrim', 'mind', 'The Fifth Edition has a heading for Hahdrim only, and calls the plural hadrimme in the dialogue file a misspelling.'),
+    ('Midrot, midun', 'loyalty', 'The Fifth Edition has a heading for each, both meaning loyalty.'),
+    ('Pahklok, Pahlok', 'arrogance, arrogant', 'The Fifth Edition has a heading for Pahlok only. The wiki says "Pahklok" is a typo.'),
+    ('Unslaad, Unahzaal', 'unending, ceaseless, eternal', 'The Fifth Edition has a heading for each, with the same definition. The wiki says Unslaad is the more common form.'),
+    ('Vahzah, Vazah', 'true', 'The Fifth Edition has a heading for Vahzah only.'),
+    ('Vokri, Vokrii', 'restore', 'The Fifth Edition has a heading for Vokrii only.'),
+]
+out_dialect = []
+for row, meaning, sources in DIALECT:
+    forms = [f.strip() for f in row.split(',')]
+    out_dialect.append({'wiki_row': row, 'meaning': meaning,
+                        'forms': [{'form': f[0].upper() + f[1:], 'occurs_in_game_text': occ(f)} for f in forms],
+                        'sources_say': sources})
 out = {
     'meta': {'what': 'Standard spellings and their recorded variants, under the ruling recorded as proposal 5 in docs/decisions-log.md.',
              'rule': ['Each word has one standard spelling: the one the developer notes or the guide give, or failing that the most frequent in game text.',
@@ -42,6 +59,15 @@ out = {
                       'A variant is not a separate word.'],
              'counts': 'Occurrences are whole-word counts over the game texts in canon-corpus.json with duplicate records left out.'},
     'cases': out_cases,
+    'dialect_forms': {
+        'ruling': 'The owner\'s ruling of 2026-12-06, recorded in docs/decisions-log.md, section 24. The owner\'s words: "just treat them as dialectical differences."',
+        'what_it_means': ['Each spelling in a group is a correct spelling of the same word, as a dialect form. Neither is a variant of the other.',
+                          'The spellings share one meaning of record, the meaning of the wiki row.',
+                          'Game texts are never altered. They are shown as written.',
+                          'In new writing the course and the forge checker accept any spelling of the group. Where one must come first, the wiki row\'s order is used.',
+                          'This is an exception to the first rule above, for these seven words only. Any further case needs its own ruling.'],
+        'groups': out_dialect,
+    },
     'apostrophe': {
         'ruling': 'Proposal 9, the owner\'s ruling of 2026-11-18. The apostrophe between two u\'s writes a break in the voice, a glottal stop. Where that sound is made the standard spelling has the apostrophe, whether or not the game or an inscription writes it. Writing the word without it is accepted, but it is not the standard. Two u\'s with no break between them are one long u and are written uu.',
         'standard_with_apostrophe': [{'word': w, 'meaning': m} for w, m in [("Zu'u", 'I'), ("Thu'um", 'voice, shout'), ("Su'um", 'breath'), ("Du'ul", 'crown'), ("Strundu'ul", 'stormcrown'), ("Tu'um", 'no official definition')]],

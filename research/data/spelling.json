@@ -141,6 +141,123 @@
    ]
   }
  ],
+ "dialect_forms": {
+  "ruling": "The owner's ruling of 2026-12-06, recorded in docs/decisions-log.md, section 24. The owner's words: \"just treat them as dialectical differences.\"",
+  "what_it_means": [
+   "Each spelling in a group is a correct spelling of the same word, as a dialect form. Neither is a variant of the other.",
+   "The spellings share one meaning of record, the meaning of the wiki row.",
+   "Game texts are never altered. They are shown as written.",
+   "In new writing the course and the forge checker accept any spelling of the group. Where one must come first, the wiki row's order is used.",
+   "This is an exception to the first rule above, for these seven words only. Any further case needs its own ruling."
+  ],
+  "groups": [
+   {
+    "wiki_row": "Daan, Daanii",
+    "meaning": "doom",
+    "forms": [
+     {
+      "form": "Daan",
+      "occurs_in_game_text": 3
+     },
+     {
+      "form": "Daanii",
+      "occurs_in_game_text": 2
+     }
+    ],
+    "sources_say": "The Fifth Edition has a heading for Daan only."
+   },
+   {
+    "wiki_row": "Hadrim, Hahdrim",
+    "meaning": "mind",
+    "forms": [
+     {
+      "form": "Hadrim",
+      "occurs_in_game_text": 0
+     },
+     {
+      "form": "Hahdrim",
+      "occurs_in_game_text": 1
+     }
+    ],
+    "sources_say": "The Fifth Edition has a heading for Hahdrim only, and calls the plural hadrimme in the dialogue file a misspelling."
+   },
+   {
+    "wiki_row": "Midrot, midun",
+    "meaning": "loyalty",
+    "forms": [
+     {
+      "form": "Midrot",
+      "occurs_in_game_text": 0
+     },
+     {
+      "form": "Midun",
+      "occurs_in_game_text": 1
+     }
+    ],
+    "sources_say": "The Fifth Edition has a heading for each, both meaning loyalty."
+   },
+   {
+    "wiki_row": "Pahklok, Pahlok",
+    "meaning": "arrogance, arrogant",
+    "forms": [
+     {
+      "form": "Pahklok",
+      "occurs_in_game_text": 1
+     },
+     {
+      "form": "Pahlok",
+      "occurs_in_game_text": 3
+     }
+    ],
+    "sources_say": "The Fifth Edition has a heading for Pahlok only. The wiki says \"Pahklok\" is a typo."
+   },
+   {
+    "wiki_row": "Unslaad, Unahzaal",
+    "meaning": "unending, ceaseless, eternal",
+    "forms": [
+     {
+      "form": "Unslaad",
+      "occurs_in_game_text": 18
+     },
+     {
+      "form": "Unahzaal",
+      "occurs_in_game_text": 1
+     }
+    ],
+    "sources_say": "The Fifth Edition has a heading for each, with the same definition. The wiki says Unslaad is the more common form."
+   },
+   {
+    "wiki_row": "Vahzah, Vazah",
+    "meaning": "true",
+    "forms": [
+     {
+      "form": "Vahzah",
+      "occurs_in_game_text": 2
+     },
+     {
+      "form": "Vazah",
+      "occurs_in_game_text": 1
+     }
+    ],
+    "sources_say": "The Fifth Edition has a heading for Vahzah only."
+   },
+   {
+    "wiki_row": "Vokri, Vokrii",
+    "meaning": "restore",
+    "forms": [
+     {
+      "form": "Vokri",
+      "occurs_in_game_text": 0
+     },
+     {
+      "form": "Vokrii",
+      "occurs_in_game_text": 4
+     }
+    ],
+    "sources_say": "The Fifth Edition has a heading for Vokrii only."
+   }
+  ]
+ },
  "apostrophe": {
   "ruling": "Proposal 9, the owner's ruling of 2026-11-18. The apostrophe between two u's writes a break in the voice, a glottal stop. Where that sound is made the standard spelling has the apostrophe, whether or not the game or an inscription writes it. Writing the word without it is accepted, but it is not the standard. Two u's with no break between them are one long u and are written uu.",
   "standard_with_apostrophe": [

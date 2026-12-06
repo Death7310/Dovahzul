@@ -472,10 +472,11 @@ blockquote {
   min-height: 3.5rem;
   font-size: 1.3rem;
 }
-.choice.right {
+/* Repeated class: the marks must win over the hover colour of a button just pressed. */
+.choice.choice.right {
   border: 3px solid var(--ok);
 }
-.choice.wrong {
+.choice.choice.wrong {
   border: 3px dashed var(--bad);
 }
 

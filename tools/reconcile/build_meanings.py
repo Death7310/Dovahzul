@@ -49,9 +49,18 @@ def basis(kinds):
     if 'prima_guide' in k: return 'printed guide'
     if 'primagames_com' in k: return 'guide website'
     return 'none cited'
+def gloss(we):
+    """The wiki's definition without a small-print note that follows it ("Unending/Ceaseless/Eternal" and
+    "Unslaad is the more common form."): the note is a remark about the word, not part of its meaning."""
+    text = we.get('definition_text') or ''
+    for k in we.get('remarks', []):
+        t = k.get('text') or ''
+        if k.get('kind') == 'note' and k.get('markup') == 'small' and t and text.endswith(t) and text[:-len(t)].strip():
+            return text[:-len(t)].strip(), t
+    return text, None
 rows = []; tally = collections.Counter()
 for r in R['wiki_entries']:
-    w = r['word']; we = wiki[w]; wdef = we.get('definition_text') or ''
+    w = r['word']; we = wiki[w]; wdef = we.get('definition_text') or ''; wclean, wnote = gloss(we)
     st = status[w]
     row = {'word': w, 'grade': st.get('meaning_grade')}
     if st.get('meaning_grade') in ('variant', 'recorded_form', 'reserved', 'name'):
@@ -83,13 +92,16 @@ for r in R['wiki_entries']:
     else:
         row.update({'meaning_of_record': wdef or None, 'from': 'the wiki reading' if wdef else None,
                     'how_settled': {'game': 'later game or single ruling', 'guide': 'single ruling', 'unconfirmed': 'unconfirmed', 'source_untraced': 'kept; source untraced'}.get(st.get('meaning_grade'), 'see word-status.json')})
+    if wnote and row.get('meaning_of_record') == wdef:
+        row['meaning_of_record'] = wclean; row['wiki_note'] = wnote
     tally[row['how_settled'] if len(row['how_settled']) < 60 else 'misprint in copy'] += 1
     rows.append(row)
 out = {'meta': {'what': 'The meaning of record for each wiki dictionary entry, under the ruling recorded as proposal 6 in docs/decisions-log.md.',
                 'credit': 'Official definitions are quoted as compiled and cited by Thuum.org in its Fifth Edition (non-commercial use; see research/sources/thuum/ATTRIBUTION.md). Wiki wordings are from UESP (CC BY-SA 2.5).',
                 'fields': {'meaning_of_record': 'the meaning the project uses', 'from': 'the kind of source it rests on', 'wiki_wording': 'the wiki editors\' wording, kept as a note where it differs',
                            'other_senses': 'further senses, each with a label', 'how_settled': 'which part of the rule applied', 'checked': 'whether the cited source has been or can be checked',
-                           'printed_in_copy': 'what the Fifth Edition copy prints where that is a known misprint'},
+                           'printed_in_copy': 'what the Fifth Edition copy prints where that is a known misprint',
+                           'wiki_note': 'a remark the wiki prints in small type after the meaning; kept out of the meaning'},
                 'added_words': 'Words added from the Fifth Edition are in lexicon-additions.json. Vosaraan there carries the developer note\'s meaning, by this ruling.',
                 'counts': dict(sorted(tally.items()))},
        'words': rows}

@@ -20,7 +20,7 @@ The raw pages are in `research/sources/uesp/`, one `.wikitext` file per page wit
 
 ## canon-lexicon.json
 
-Built by `tools/ingest/parse_lexicon.py` (version 1.0.1) from `Lore:Dragon Language`, revision 3619598 of 2026-08-24T09:44:44Z.
+Built by `tools/ingest/parse_lexicon.py` (version 1.0.2) from `Lore:Dragon Language`, revision 3619598 of 2026-08-24T09:44:44Z.
 
 **Top-level keys**
 
@@ -41,7 +41,7 @@ Built by `tools/ingest/parse_lexicon.py` (version 1.0.1) from `Lore:Dragon Langu
 | `word` | The headword exactly as written. A row with several spellings keeps them in one string (`"Bahlaan, Balaan"`, `"Kel(le)"`) |
 | `word_forms` | The same, cut at commas |
 | `definitions` | The glosses, cut at commas and slashes. Empty for the 11 words the page lists without a meaning |
-| `definition_text` | The gloss text before cutting |
+| `definition_text` | The gloss text before cutting. A remark printed in small type straight after a footnote is kept apart from the word before it by a space (from version 1.0.2) |
 | `senses` | One object per gloss: its text, part of speech, the separator before it and the reference tags placed after it |
 | `pos` | Part of speech, only where the page states one (15 rows) |
 | `notes`, `remarks`, `literal`, `see_also` | Bracketed and small-print remarks of the row |
@@ -373,11 +373,11 @@ Words added to the project from the Fifth Edition under the ruling recorded as p
 
 ## spelling.json
 
-Standard spellings and their recorded variants under the ruling recorded as proposal 5 in `docs/decisions-log.md`: the rule, eleven words with their standard form, the basis for it, each variant with where it comes from and how often each occurs in game text, one unexplained form, and eight further cases the Fifth Edition reports that are still to be checked. Built by `tools/reconcile/build_spelling.py`.
+Standard spellings and their recorded variants under the ruling recorded as proposal 5 in `docs/decisions-log.md`: the rule, eleven words with their standard form, the basis for it, each variant with where it comes from and how often each occurs in game text, one unexplained form, eight further cases the Fifth Edition reports that are still to be checked, and `dialect_forms`: the seven words with two correct spellings by the owner's ruling of 2026-12-06, each spelling with how often it occurs in game text and what the sources say. Built by `tools/reconcile/build_spelling.py`.
 
 ## meanings.json
 
-The meaning of record for each wiki dictionary entry under the ruling recorded as proposal 6 in `docs/decisions-log.md`. Each row gives the meaning the project uses, the kind of source it rests on, the wiki's wording where it differs, any further senses with a label, which part of the rule applied, and whether the cited source has been or can be checked. Built by `tools/reconcile/build_meanings.py`. Official definitions are quoted as compiled by Thuum.org (non-commercial use, with credit); wiki wordings are from UESP.
+The meaning of record for each wiki dictionary entry under the ruling recorded as proposal 6 in `docs/decisions-log.md`. Each row gives the meaning the project uses, the kind of source it rests on, the wiki's wording where it differs, any further senses with a label, which part of the rule applied, whether the cited source has been or can be checked, and `wiki_note`, a remark the wiki prints in small type after the meaning, kept out of the meaning (one row: Unslaad, Unahzaal). Built by `tools/reconcile/build_meanings.py`. Official definitions are quoted as compiled by Thuum.org (non-commercial use, with credit); wiki wordings are from UESP.
 
 ## word-types.json
 

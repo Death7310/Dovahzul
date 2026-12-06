@@ -79,9 +79,13 @@ try {
     check(await page.getByText('Coined for this project').first().isVisible(), `${view.name}: a coined word shows its label`);
     await go('/word/thurri');
     check(await page.getByText('This is a recorded spelling of').isVisible(), `${view.name}: a variant points to its standard word`);
+    await go('/word/pahklok');
+    check(await page.getByRole('heading', { name: 'Also written' }).isVisible() && (await page.getByRole('link', { name: 'Pahlok' }).count()) > 0, `${view.name}: a dialect form links to the other spelling`);
+    await shot('dialect');
 
     await go('/runes');
     check((await page.locator('.rune-chart li').count()) === 34, `${view.name}: the chart shows 34 runes`);
+    check((await page.locator('svg[data-standin]').count()) === 0, `${view.name}: every rune is drawn, none is a stand-in`);
     await shot('runes');
     await go('/runes/convert');
     await page.getByLabel('Type in Latin letters').fill("thu'um");
@@ -89,7 +93,14 @@ try {
     check(runes === 'T H U U M', `${view.name}: thu'um converts to T H U U M (got ${runes})`);
     await shot('convert');
     await go('/runes/practice');
+    const asked = await page.locator('.practice-q svg.rune').getAttribute('data-rune');
+    check(asked !== null, `${view.name}: practice opens and asks a rune`);
+    await page.locator('.choices').getByRole('button', { name: (asked ?? '').toLowerCase(), exact: true }).click();
+    check((await page.locator('.practice-card [role=status]').textContent())?.startsWith('Right.') === true, `${view.name}: naming the rune right is marked right`);
+    check((await page.locator('.choice.right').count()) === 1 && (await page.locator('.choice.wrong').count()) === 0, `${view.name}: the right choice is marked, nothing marked wrong`);
     await shot('practice');
+    await page.getByRole('button', { name: 'Next' }).click();
+    check((await page.locator('.practice-card [role=status]').count()) === 0 && (await page.locator('.practice-q svg.rune').count()) === 1, `${view.name}: Next asks a new rune`);
 
     await go('/read');
     check((await page.locator('.text-list li').count()) === 64, `${view.name}: the read list shows 64 inscriptions`);

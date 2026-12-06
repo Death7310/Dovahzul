@@ -254,6 +254,9 @@ export interface ProjectEntry {
   variantOf: WordKey | null;
   /** Kind 'variant' only: what the data says about the variant (where it occurs, on what basis). Else null. */
   variantBasis: string | null;
+  /** The other spellings of the same word where the owner ruled the spellings dialect forms, each one correct
+   *  (spelling.json dialect_forms); else null. Unlike a variant, a dialect form is not marked as less standard. */
+  dialectForms: WordKey[] | null;
   /** How the form divides into words and endings; for recorded forms and recorded compounds. Else null. */
   parts: FormPart[] | null;
   /** The heading of the wiki dictionary row the entry comes from, as written there ("Bahlaan, Balaan"); null if not from the wiki. */
@@ -366,6 +369,12 @@ export interface SpellingRules {
   };
   /** Forms left unexplained and not taught ("hinde"). */
   unexplained: { form: string; note: string }[];
+  /** Words with two correct spellings, as dialect forms, by the owner's ruling. */
+  dialectForms: {
+    ruling: string;
+    whatItMeans: string[];
+    groups: { wikiRow: string; meaning: string; forms: { key: WordKey; display: string; inGameText: number }[]; sourcesSay: string }[];
+  };
 }
 
 export interface ProjectPack {

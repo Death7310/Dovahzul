@@ -142,6 +142,21 @@ export function WordScreen({ entryKey }: { entryKey: string }) {
         </section>
       ) : null}
 
+      {e.project.dialectForms?.length ? (
+        <section>
+          <h2>Also written</h2>
+          <p>
+            {e.project.dialectForms.map((d, i) => (
+              <span key={d}>
+                {i ? ', ' : ''}
+                <WordLink k={d} />
+              </span>
+            ))}
+            : a dialect form of the same word. Both spellings are correct.
+          </p>
+        </section>
+      ) : null}
+
       {e.variants.length ? (
         <section>
           <h2>Other spellings</h2>

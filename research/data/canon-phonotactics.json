@@ -2,7 +2,7 @@
  "meta": {
   "generator": "tools/analysis/phonotactics.py 1.1.0",
   "inputs": {
-   "research/data/canon-lexicon.json": "7a9dbe404567eda691333c0197483699c78799bd3f7d263ed2ac80332c2ecb2b",
+   "research/data/canon-lexicon.json": "63401001a1bee314ea9573153fe5070649fb0e5d63177cc0edfacd4d844cf0df",
    "research/data/canon-corpus.json": "db635e406c4a812df9135010968d2bd4be68967eb392b293736ea9640ff0b580",
    "research/data/canon-shouts.json": "daba2d940aa78f0b80066f99d88b018b2e8cd17c92f998b7569a455a23fa56dd",
    "research/data/corpus-oov.json": "ec99dd308fed47e4c08aab7ad6e8cf76f433f252176f19b93983fcb776f2e962"

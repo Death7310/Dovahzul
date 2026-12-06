@@ -9,7 +9,8 @@
    "other_senses": "further senses, each with a label",
    "how_settled": "which part of the rule applied",
    "checked": "whether the cited source has been or can be checked",
-   "printed_in_copy": "what the Fifth Edition copy prints where that is a known misprint"
+   "printed_in_copy": "what the Fifth Edition copy prints where that is a known misprint",
+   "wiki_note": "a remark the wiki prints in small type after the meaning; kept out of the meaning"
   },
   "added_words": "Words added from the Fifth Edition are in lexicon-additions.json. Vosaraan there carries the developer note's meaning, by this ruling.",
   "counts": {
@@ -4611,7 +4612,7 @@
    "meaning_of_record": "Our (possessive form of we - not commonly used)",
    "from": "guide website",
    "how_settled": "official definition taken; wiki wording kept as a note",
-   "wiki_wording": "OurUsed less often than the -u suffix.",
+   "wiki_wording": "Our Used less often than the -u suffix.",
    "checked": "taken on the Fifth Edition's word"
   },
   {
@@ -4624,10 +4625,11 @@
   {
    "word": "Unslaad, Unahzaal",
    "grade": "game",
-   "meaning_of_record": "Unending/Ceaseless/EternalUnslaad is the more common form.",
+   "meaning_of_record": "Unending/Ceaseless/Eternal",
    "from": "the wiki reading",
    "how_settled": "the Fifth Edition copy misprints this definition; to be re-read from the publisher's file",
-   "printed_in_copy": "Eternal/Unending/Ceaseless (less common than Unslaad)"
+   "printed_in_copy": "Eternal/Unending/Ceaseless (less common than Unslaad)",
+   "wiki_note": "Unslaad is the more common form."
   },
   {
    "word": "Unt",
@@ -4643,7 +4645,7 @@
    "meaning_of_record": "Before",
    "from": "guide website",
    "how_settled": "sources agree",
-   "wiki_wording": "Before, in front ofNot \"before\" chronologically. Qiilan us dilon: bow before the dead.",
+   "wiki_wording": "Before, in front of Not \"before\" chronologically. Qiilan us dilon: bow before the dead.",
    "checked": "taken on the Fifth Edition's word"
   },
   {
@@ -4678,7 +4680,7 @@
    "meaning_of_record": "Bay (as in “at bay”)",
    "from": "game material",
    "how_settled": "sources agree",
-   "wiki_wording": "BayAs in \"hold at bay\".",
+   "wiki_wording": "Bay As in \"hold at bay\".",
    "checked": "can be checked against game pages; not yet done"
   },
   {
@@ -4695,7 +4697,7 @@
    "meaning_of_record": "Tear",
    "from": "game material",
    "how_settled": "sources agree",
-   "wiki_wording": "Tear, ripNot lacrymal tears.",
+   "wiki_wording": "Tear, rip Not lacrymal tears.",
    "checked": "can be checked against game pages; not yet done"
   },
   {
@@ -5009,7 +5011,7 @@
    "meaning_of_record": "With (Song of the Dragonborn - avoid using)",
    "from": "game material",
    "how_settled": "official definition taken; wiki wording kept as a note",
-   "wiki_wording": "WithShould be avoided.",
+   "wiki_wording": "With Should be avoided.",
    "checked": "can be checked against game pages; not yet done"
   },
   {
@@ -5089,7 +5091,7 @@
    "meaning_of_record": "To/Versus",
    "from": "game material",
    "how_settled": "official definition taken; wiki wording kept as a note",
-   "wiki_wording": "To(both as preposition and verb infinitive form)",
+   "wiki_wording": "To (both as preposition and verb infinitive form)",
    "checked": "can be checked against game pages; not yet done"
   },
   {

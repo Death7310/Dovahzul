@@ -39,7 +39,7 @@ import sys
 from collections import OrderedDict
 from pathlib import Path
 
-PARSER_VERSION = "1.0.1"
+PARSER_VERSION = "1.0.2"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 WIKITEXT = REPO_ROOT / "research" / "sources" / "uesp" / "Lore_Dragon_Language.wikitext"
@@ -277,8 +277,14 @@ def pull_refs(marked):
 
 
 def display(marked):
-    """Marked text -> the text a reader sees (no refs, no <small> tags)."""
-    text = REF_MARK.sub("", marked).replace(SMALL_OPEN, "").replace(SMALL_CLOSE, "")
+    """Marked text -> the text a reader sees (no refs, no <small> tags).
+
+    A small-print remark that follows a footnote ("Eternal{{ref}}<small>Unslaad
+    is ...</small>") stands apart on the page; it is kept apart here with a
+    space, so that it does not run into the word before it.
+    """
+    text = re.sub("(" + re.escape(REF_CLOSE) + ")" + re.escape(SMALL_OPEN), r"\1 ", marked)
+    text = REF_MARK.sub("", text).replace(SMALL_OPEN, "").replace(SMALL_CLOSE, "")
     return collapse(text)
 
 
