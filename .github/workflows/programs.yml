@@ -68,7 +68,7 @@ jobs:
       - name: Self-test
         run: |
           code=0
-          ZTD_SELFTEST="$RUNNER_TEMP/selftest" xvfb-run -a perl -e 'alarm shift; exec @ARGV' 180 release/linux-unpacked/zuu-tinvaak-dovah --no-sandbox || code=$?
+          ZTD_SELFTEST="$RUNNER_TEMP/selftest" xvfb-run -a perl -e 'alarm shift; exec @ARGV' 180 release/linux-unpacked/zuu-tinvaak-dovah --no-sandbox --disable-gpu || code=$?
           cat "$RUNNER_TEMP/selftest/selftest.json" || true
           exit $code
 

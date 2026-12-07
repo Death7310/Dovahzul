@@ -117,8 +117,10 @@ async function selfTest(w, outDir) {
   const contents = w.webContents;
   const checks = [];
   const outside = [];
+  const ownFiles = pathToFileURL(WEB).toString() + '/';
   session.defaultSession.webRequest.onBeforeRequest((details, callback) => {
-    if (!/^(app|data|blob|devtools|chrome-extension):/.test(details.url)) outside.push(details.url);
+    // The program reading its own packed files (serve() above) is not a request to another site.
+    if (!/^(app|data|blob|devtools|chrome-extension):/.test(details.url) && !details.url.startsWith(ownFiles)) outside.push(details.url);
     callback({});
   });
   const js = (code) => contents.executeJavaScript(code, true);
@@ -143,10 +145,16 @@ async function selfTest(w, outDir) {
     }
   };
   const go = (hash) => js(`location.hash = ${JSON.stringify(hash)}`);
+  const notes = [];
   const picture = async (name) => {
+    // A picture is for people to look at; a machine with no screen may not be able to take one, and that is no failure.
     await new Promise((r) => setTimeout(r, 400));
-    const image = await contents.capturePage();
-    fs.writeFileSync(path.join(outDir, `${name}.jpg`), image.toJPEG(70));
+    try {
+      const image = await contents.capturePage();
+      fs.writeFileSync(path.join(outDir, `${name}.jpg`), image.toJPEG(70));
+    } catch (e) {
+      notes.push(`no picture of ${name}: ${e}`);
+    }
   };
   try {
     fs.mkdirSync(outDir, { recursive: true });
@@ -169,7 +177,7 @@ async function selfTest(w, outDir) {
   }
   checks.push({ what: 'no request to any other site', ok: outside.length === 0, got: outside.slice(0, 5) });
   const ok = checks.every((c) => c.ok);
-  const report = { ok, version: app.getVersion(), electron: process.versions.electron, chrome: process.versions.chrome, platform: process.platform, arch: process.arch, checks };
+  const report = { ok, version: app.getVersion(), electron: process.versions.electron, chrome: process.versions.chrome, platform: process.platform, arch: process.arch, checks, notes };
   fs.writeFileSync(path.join(outDir, 'selftest.json'), JSON.stringify(report, null, 1));
   app.exit(ok ? 0 : 1);
 }
