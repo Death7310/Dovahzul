@@ -68,7 +68,7 @@ jobs:
       - name: Self-test
         run: |
           code=0
-          ZTD_SELFTEST="$RUNNER_TEMP/selftest" xvfb-run -a perl -e 'alarm shift; exec @ARGV' 180 release/linux-unpacked/zuu-tinvaak-dovah --no-sandbox --disable-gpu || code=$?
+          ZTD_SELFTEST="$RUNNER_TEMP/selftest" xvfb-run -a perl -e 'alarm shift; exec { $ARGV[0] } @ARGV' 180 release/linux-unpacked/zuu-tinvaak-dovah --no-sandbox --disable-gpu || code=$?
           cat "$RUNNER_TEMP/selftest/selftest.json" || true
           exit $code
 
@@ -142,7 +142,7 @@ jobs:
         run: |
           APP="release/mac-universal/Zu'u Tinvaak Dovah.app"
           code=0
-          ZTD_SELFTEST="$RUNNER_TEMP/selftest" perl -e 'alarm shift; exec @ARGV' 180 "$APP/Contents/MacOS/Zu'u Tinvaak Dovah" || code=$?
+          ZTD_SELFTEST="$RUNNER_TEMP/selftest" perl -e 'alarm shift; exec { $ARGV[0] } @ARGV' 180 "$APP/Contents/MacOS/Zu'u Tinvaak Dovah" || code=$?
           cat "$RUNNER_TEMP/selftest/selftest.json" || true
           for f in "$RUNNER_TEMP"/selftest/*.jpg; do echo "ZTD-PICTURE-BEGIN mac-$(basename "$f" .jpg)"; base64 -i "$f"; echo; echo "ZTD-PICTURE-END"; done
           exit $code
