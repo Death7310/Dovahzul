@@ -33,7 +33,8 @@ Items 1 to 15 arise from the Dragon Language Dictionary, Fifth Edition (Thuum.or
 | 22 | A10, a lawyer's review | Declined 2026-11-23: the open licences are attached and the project goes ahead |
 | 23 | Go-ahead to build and release | Given by the owner 2026-11-23 |
 | 24 | The first build: what it does, and what it needs from the owner | Built 2026-12-05; the owner answered all four items 2026-12-06 (section 24). Publishing waits on one setting the owner switches on |
-| 25 on | The order of sources where the game is silent (the part of A8 still open); further rulings on the language; the tasks only the owner can do | Queued |
+| 25 | The programs for Windows, Mac and Android | Asked for by the owner 2026-12-07 ("give me the Android apk, windows exe, and the dmg for my specific mac"); built and tested (section 25) |
+| 26 on | The order of sources where the game is silent (the part of A8 still open); further rulings on the language; the tasks only the owner can do | Queued |
 
 ## 1. Where the dictionary is kept, and the public repository
 
@@ -366,6 +367,23 @@ How the rulings were applied, where the data needed a reading:
 4. **Publishing.** *Ruled:* "make it public." The repository is already public. The site is published by `.github/workflows/pages.yml`: on every push to the default branch it runs the tests, builds the app and puts it on GitHub Pages. **Waiting on one setting:** GitHub lets only the owner turn Pages on, and this project's access cannot change the setting. The owner opens the repository on GitHub, Settings, Pages, and under "Build and deployment" sets Source to "GitHub Actions"; then re-runs the workflow (Actions, "Publish the app", Run workflow). The app's address will then be https://death7310.github.io/Dovahzul/.
 
 Also fixed while finishing: in practice, answering a question could change the question being answered, because recording the answer picked a new rune. The question now stays fixed until "Next". Unit tests: 51; the browser test now also checks practice and a dialect word page.
+
+## 25. The programs for Windows, Mac and Android
+
+**Asked 2026-12-07:** the owner asked the project to switch on the website itself and to deliver an Android package, a Windows program and a Mac disk image "for my specific mac".
+
+**The website.** Not possible from the project's side. GitHub's setting that switches Pages on can be changed only by the owner: the project's access refuses it, and pushing a `gh-pages` branch is no longer a reliable way to switch it on. It stays with the owner: Settings, Pages, Source: GitHub Actions.
+
+**The programs** are built from the same app on GitHub's own machines by `.github/workflows/programs.yml`, tested there, and published on the repository's Releases page, once per version (`app/ARCHITECTURE.md`, section 11).
+- *Windows:* an installer for 64-bit Windows 10 and 11 (Electron). It installs for the person's account only.
+- *Mac:* one disk image for both Apple silicon and Intel Macs, macOS 13 or later. The owner's Mac could not be looked at from here, so one file was built that runs on either kind.
+- *Android:* Android 7.0 or later. It asks for no permissions, so it cannot use the internet.
+- *Tests:* each desktop program opens the main screens on Linux, Windows and macOS and checks that nothing is fetched from another site. The Android program is checked on an Android 15 emulator.
+
+**What the owner should know:**
+- *Unsigned programs.* None of the three is signed with a paid developer certificate (Apple $99 a year; Windows code-signing certificates cost more), so each system warns once on first opening. The release notes say how to get past each warning. Signing can be added later without changing the programs.
+- *The Android signing key.* Until the repository has a permanent key (the secrets `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD`), each build is signed with a key made for that build. A later version then installs only after the earlier one is removed, and removing it deletes the program's progress unless a backup was saved first. A permanent key has been made and given to the owner privately; it is not in the repository.
+- *The icon* is still the placeholder letter Z.
 
 ## Evidence notes for the queued proposals
 
