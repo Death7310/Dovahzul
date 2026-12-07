@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Build settings...}) settings.
+// Build settings. `vite build` makes the web app; `--mode native` makes the same app for the Windows, Mac and Android
+// programs, without the service worker (a program has its files on the device already).
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
@@ -30,7 +31,7 @@ function ownFilesOnly(): Plugin {
   };
 }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   // Relative, so the app works from a sub-path and inside a wrapped program.
   base: './',
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
@@ -38,6 +39,7 @@ export default defineConfig({
     preact(),
     ownFilesOnly(),
     VitePWA({
+      disable: mode === 'native',
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       includeAssets: ['icons/icon.svg'],
@@ -61,4 +63,4 @@ export default defineConfig({
     }),
   ],
   build: { target: 'es2022' },
-});
+}));

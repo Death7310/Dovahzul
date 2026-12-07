@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ztd_bg">#F6F4EF</color>
+    <color name="ztd_icon_bg">#16181D</color>
+    <bool name="ztd_light_bars">true</bool>
+</resources>

@@ -12,6 +12,7 @@
     "packs": "node scripts/build-packs.mjs",
     "dev": "npm run packs && vite",
     "build": "npm run packs && npm run typecheck && vite build",
+    "build:native": "npm run packs && npm run typecheck && vite build --mode native --outDir dist-native --emptyOutDir",
     "build:without-game-texts": "node scripts/build-packs.mjs --without-game-texts && npm run typecheck && vite build",
     "preview": "vite preview",
     "test": "node scripts/build-packs.mjs --quiet && vitest run",

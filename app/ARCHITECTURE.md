@@ -90,3 +90,11 @@ The service worker precaches the app and all packs. After the first visit the ap
 ## 10. Publishing
 
 `.github/workflows/pages.yml` runs `npm ci`, `npm test` and `npm run build` on every push to the default branch that touches `app/` or `research/data/`, and publishes `app/dist/` on GitHub Pages (<https://death7310.github.io/Dovahzul/>). Pages must be switched on once by the repository owner, with GitHub Actions as its source.
+
+## 11. The programs
+
+`npm run build:native` builds the same app into `dist-native/` without the service worker, for the programs, which carry their files with them.
+
+- **Windows and Mac** (`../desktop/`): Electron. `main.cjs` serves `dist-native` from inside the program at `app://zuu-tinvaak-dovah/`, a private origin, so fetch, storage and the content security policy work as on the web. It opens one window, sends links to other sites to the system browser, refuses every permission request, and loads nothing from the network. Built by electron-builder: an NSIS installer for 64-bit Windows, and one `.dmg` for both kinds of Mac (universal), ad-hoc signed. With `ZTD_SELFTEST=<folder>` set, the program opens the main screens, checks them, saves pictures and a report, and quits.
+- **Android** (`../android/`): one Java activity with a WebView. Requests for `https://appassets.androidplatform.net/` are answered from the packed files; any other request is refused, and the program asks for no permissions, so it cannot use the internet. Saving a backup goes through the system's "save to" picker; restoring through its file picker. From Android 11 the page is drawn edge to edge and kept clear of the system bars and the keyboard. Android 7.0 or later.
+- **The workflow** `.github/workflows/programs.yml` builds and tests all three on GitHub's machines: the desktop program on Linux, Windows and a Mac with its self-test; the Android program on an Android 15 emulator, checked by the text on screen. Then it publishes a release named after the version in `package.json`, once per version. The Android key is permanent when the repository has the secrets `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD`; otherwise each build makes its own.

@@ -1,0 +1,246 @@
+# Builds the Windows, Mac and Android programs on GitHub's own machines, tests each one there, and publishes them as a
+# release named after the version in app/package.json. A version that already has a release is not published again.
+# Optional repository secrets for a permanent Android signing key: ANDROID_KEYSTORE_B64 (the keystore, base64) and
+# ANDROID_KEYSTORE_PASSWORD. Without them each build signs with a key made for that build.
+name: Build the programs
+
+on:
+  push:
+    paths:
+      - 'app/**'
+      - 'research/data/**'
+      - 'desktop/**'
+      - 'android/**'
+      - '.github/workflows/programs.yml'
+      - '.github/release-notes.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: programs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:native
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-native
+          path: app/dist-native
+          if-no-files-found: error
+
+  desktop-linux-check:
+    # A quick check of the desktop program's own code before the slower Windows and Mac builds are trusted.
+    needs: web
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-native
+          path: desktop/web
+      - run: npm ci
+      - run: npm run dist:linux-dir
+      - name: Self-test
+        run: |
+          code=0
+          ZTD_SELFTEST="$RUNNER_TEMP/selftest" xvfb-run -a perl -e 'alarm shift; exec @ARGV' 180 release/linux-unpacked/zuu-tinvaak-dovah --no-sandbox || code=$?
+          cat "$RUNNER_TEMP/selftest/selftest.json" || true
+          exit $code
+
+  windows:
+    needs: desktop-linux-check
+    runs-on: windows-2025
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-native
+          path: desktop/web
+      - run: npm ci
+      - run: npm run dist:win
+      - name: Self-test
+        run: |
+          code=0
+          ZTD_SELFTEST="$RUNNER_TEMP/selftest" timeout 180 "release/win-unpacked/Zu'u Tinvaak Dovah.exe" || code=$?
+          cat "$RUNNER_TEMP/selftest/selftest.json" || true
+          for f in "$RUNNER_TEMP"/selftest/*.jpg; do echo "ZTD-PICTURE-BEGIN windows-$(basename "$f" .jpg)"; base64 -w0 "$f"; echo; echo "ZTD-PICTURE-END"; done
+          exit $code
+      - run: ls -l release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: program-windows
+          path: desktop/release/*.exe
+          if-no-files-found: error
+
+  mac:
+    needs: desktop-linux-check
+    runs-on: macos-15
+    outputs:
+      min_macos: ${{ steps.facts.outputs.min_macos }}
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-native
+          path: desktop/web
+      - run: npm ci
+      - run: npm run dist:mac
+      - id: facts
+        name: Check the app bundle
+        run: |
+          APP="release/mac-universal/Zu'u Tinvaak Dovah.app"
+          lipo -archs "$APP/Contents/MacOS/Zu'u Tinvaak Dovah"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          codesign -dv "$APP" 2>&1 | grep -E "Signature|Identifier|Format"
+          min=$(/usr/libexec/PlistBuddy -c 'Print LSMinimumSystemVersion' "$APP/Contents/Info.plist")
+          echo "minimum macOS: $min"
+          echo "min_macos=$min" >> "$GITHUB_OUTPUT"
+          hdiutil verify release/*.dmg
+      - name: Self-test
+        run: |
+          APP="release/mac-universal/Zu'u Tinvaak Dovah.app"
+          code=0
+          ZTD_SELFTEST="$RUNNER_TEMP/selftest" perl -e 'alarm shift; exec @ARGV' 180 "$APP/Contents/MacOS/Zu'u Tinvaak Dovah" || code=$?
+          cat "$RUNNER_TEMP/selftest/selftest.json" || true
+          for f in "$RUNNER_TEMP"/selftest/*.jpg; do echo "ZTD-PICTURE-BEGIN mac-$(basename "$f" .jpg)"; base64 -i "$f"; echo; echo "ZTD-PICTURE-END"; done
+          exit $code
+      - run: ls -l release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: program-mac
+          path: desktop/release/*.dmg
+          if-no-files-found: error
+
+  android:
+    needs: web
+    runs-on: ubuntu-24.04
+    outputs:
+      key_kind: ${{ steps.key.outputs.kind }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-native
+          path: android/web-assets/web
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - id: key
+        name: Signing key
+        env:
+          KEY_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KEY_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          KS="$RUNNER_TEMP/release.jks"
+          if [ -n "$KEY_B64" ] && [ -n "$KEY_PASS" ]; then
+            echo "$KEY_B64" | base64 -d > "$KS"; PASS="$KEY_PASS"; echo "kind=permanent" >> "$GITHUB_OUTPUT"
+          else
+            PASS=$(openssl rand -hex 24); echo "::add-mask::$PASS"
+            keytool -genkeypair -keystore "$KS" -storetype PKCS12 -storepass "$PASS" -keypass "$PASS" -alias ztd \
+              -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Zuu Tinvaak Dovah, O=Zuu Tinvaak Dovah project"
+            echo "kind=temporary" >> "$GITHUB_OUTPUT"
+          fi
+          echo "ZTD_KEYSTORE=$KS" >> "$GITHUB_ENV"
+          echo "ZTD_KEYSTORE_PASSWORD=$PASS" >> "$GITHUB_ENV"
+      - name: Build
+        working-directory: android
+        run: gradle --no-daemon assembleRelease
+      - name: Check the package
+        run: |
+          v=$(node -p "require('./app/package.json').version")
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          "$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer|SHA-256"
+          "$BT/aapt2" dump badging "$APK" | grep -E "^package|sdkVersion|targetSdkVersion|uses-permission" || true
+          mkdir -p out && cp "$APK" "out/Zuu-Tinvaak-Dovah-$v-android.apk"
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test on an Android 15 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash android/ci/emulator-test.sh android/app/build/outputs/apk/release/app-release.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: program-android
+          path: out/*.apk
+          if-no-files-found: error
+
+  release:
+    needs: [windows, mac, android]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: program-*
+          path: out
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MIN_MACOS: ${{ needs.mac.outputs.min_macos }}
+          KEY_KIND: ${{ needs.android.outputs.key_kind }}
+        run: |
+          v=$(node -p "require('./app/package.json').version")
+          if gh release view "v$v" >/dev/null 2>&1; then echo "v$v is already released; nothing to do."; exit 0; fi
+          ls -l out
+          sed -e "s/{version}/$v/g" -e "s/{min_macos}/$MIN_MACOS/g" .github/release-notes.md > notes.md
+          if [ "$KEY_KIND" = temporary ]; then
+            printf '\n**Android signing key.** This Android package is signed with a key made for this build only. To install a later version you will need to uninstall this one first, so save a backup in Settings before you do.\n' >> notes.md
+          fi
+          gh release create "v$v" out/* --target "$GITHUB_SHA" --title "Zu'u Tinvaak Dovah $v" --notes-file notes.md

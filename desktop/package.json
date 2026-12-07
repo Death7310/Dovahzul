@@ -1,0 +1,56 @@
+{
+  "name": "zuu-tinvaak-dovah-desktop",
+  "productName": "Zu'u Tinvaak Dovah",
+  "version": "0.1.0",
+  "description": "An unofficial, free reader and reference for the dragon language. Runs with no connection.",
+  "license": "GPL-3.0-or-later",
+  "author": "The Zu'u Tinvaak Dovah project",
+  "homepage": "https://github.com/Death7310/Dovahzul",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "web": "node -e \"const fs=require('fs');fs.rmSync('web',{recursive:true,force:true});fs.cpSync('../app/dist-native','web',{recursive:true})\"",
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "electron-builder --mac dmg --universal --publish never",
+    "dist:linux-dir": "electron-builder --linux dir --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.4.1",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "io.github.death7310.zuutinvaakdovah",
+    "productName": "Zu'u Tinvaak Dovah",
+    "copyright": "Program code GPL-3.0-or-later. Unofficial fan project; not made or endorsed by Bethesda or ZeniMax.",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "web/**/*"
+    ],
+    "asar": true,
+    "mac": {
+      "category": "public.app-category.education",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "artifactName": "Zuu-Tinvaak-Dovah-${version}-mac.${ext}"
+    },
+    "dmg": {
+      "title": "Zu'u Tinvaak Dovah ${version}"
+    },
+    "win": {
+      "artifactName": "Zuu-Tinvaak-Dovah-${version}-windows-setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Zu'u Tinvaak Dovah"
+    },
+    "linux": {
+      "executableName": "zuu-tinvaak-dovah"
+    }
+  }
+}

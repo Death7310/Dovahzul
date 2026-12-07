@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The Android program. The web app is built first (app/, npm run build:native) and copied to ../web-assets/web.
+// Signing: ZTD_KEYSTORE names a keystore whose key has the alias ztd; ZTD_KEYSTORE_PASSWORD is its password.
+plugins {
+    id 'com.android.application'
+}
+
+def pkg = new groovy.json.JsonSlurper().parse(file('../../app/package.json'))
+def (major, minor, patch) = pkg.version.tokenize('.').collect { it.toInteger() }
+def keystore = System.getenv('ZTD_KEYSTORE')
+
+android {
+    namespace 'io.github.death7310.zuutinvaakdovah'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.death7310.zuutinvaakdovah'
+        minSdk 24
+        targetSdk 35
+        versionCode major * 10000 + minor * 100 + patch
+        versionName pkg.version
+    }
+
+    signingConfigs {
+        release {
+            if (keystore) {
+                storeFile file(keystore)
+                storePassword System.getenv('ZTD_KEYSTORE_PASSWORD')
+                keyAlias 'ztd'
+                keyPassword System.getenv('ZTD_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keystore) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs = ['../web-assets']
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+    }
+}
