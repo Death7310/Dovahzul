@@ -34,7 +34,7 @@ Items 1 to 15 arise from the Dragon Language Dictionary, Fifth Edition (Thuum.or
 | 23 | Go-ahead to build and release | Given by the owner 2026-11-23 |
 | 24 | The first build: what it does, and what it needs from the owner | Built 2026-12-05; the owner answered all four items 2026-12-06 (section 24). Publishing waits on one setting the owner switches on |
 | 25 | The programs for Windows, Mac and Android | Asked for by the owner 2026-12-07 ("give me the Android apk, windows exe, and the dmg for my specific mac"); built and tested (section 25) |
-| 26 | The course: teaching the language to read, in the manner of a conversation course | Asked for by the owner 2026-12-08; built (section 26). Six choices made by the project wait for the owner's tap or ruling |
+| 26 | The course: teaching the language to read, in the manner of a conversation course | Asked for by the owner 2026-12-08; built (section 26); released in version 0.2.0 at the owner's word ("yes"). Six choices made by the project wait for the owner's tap or ruling |
 | 27 on | The order of sources where the game is silent (the part of A8 still open); further rulings on the language; the tasks only the owner can do | Queued |
 
 ## 1. Where the dictionary is kept, and the public repository
@@ -415,6 +415,8 @@ Also fixed while finishing: in practice, answering a question could change the q
 - The game's corpus is small: many words are met in only one or two real lines, fewer than the eight to ten meetings that reliable learning from reading needs (`research/15`). Graded text written for the course (design proposal 5.7) would fix this; it is not written.
 - How much of a text a reader must know is less settled than often claimed: Hu & Nation (2000) proposed 98%, a larger study found no threshold (Schmitt, Jiang & Grabe 2011), and a 2025 replication found no reliable difference between 90, 95 and 98% (Webb, Pellicer-Sánchez & Wang 2025). The course avoids the question by teaching every word before its line.
 - Not yet done from stage C of the build order: a sentence checker for writing, and a weekly target the learner sets (design proposal 5.5).
+
+**Released 2026-12-08 as version 0.2.0**, on the owner's "yes": the programs for Windows, Mac and Android with the course. Version 0.1.0 for Android was signed with a key made for that build, so on Android 0.1.0 must be removed before 0.2.0 is installed (the release notes say so, with the backup step).
 
 ## Evidence notes for the queued proposals
 

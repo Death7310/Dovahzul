@@ -1,4 +1,4 @@
-An unofficial, free reader and reference for the dragon language of *Skyrim*: the dictionary, the 34 runes with practice, and the 64 word-wall inscriptions explained word by word. Everything is inside the program, and it works with no connection. Not made or endorsed by Bethesda Softworks or ZeniMax.
+An unofficial, free reader, reference and course for the dragon language of *Skyrim*: the dictionary, the 34 runes with practice, the 64 word-wall inscriptions explained word by word, and a course (Learn) that teaches you to read the runes and the game's own lines, word by word, with reviews spaced over days. Everything is inside the program, and it works with no connection. Not made or endorsed by Bethesda Softworks or ZeniMax.
 
 **Downloads**
 
@@ -16,6 +16,8 @@ An unofficial, free reader and reference for the dragon language of *Skyrim*: th
 
 The Android program asks for no permissions and cannot use the internet. The desktop programs load nothing from the internet; a link to another site opens in your browser.
 
-Your settings and practice progress are kept separately in each program. To move them, use Settings, Save a backup file, and Restore on the other device.
+Your settings, practice and course progress are kept separately in each program. To move them, use Settings, Save a backup file, and Restore on the other device.
+
+**Coming from version 0.1.0 on Android.** Version 0.1.0 was signed with a key made for that build only, so Android will not install this version over it. Save a backup in its Settings, remove 0.1.0, install this one, then restore the backup. On Windows and Mac, install over the old version as usual; nothing is lost.
 
 Sources and licences are listed under About in the program, and in `NOTICE.md` in this repository.
