@@ -113,6 +113,60 @@ try {
     check(await page.locator('.explain').isVisible(), `${view.name}: tapping a word opens its explanation`);
     await shot('text');
 
+    // Learn: the overview, lesson 1 from start to finish, a text lesson built up word by word, and review.
+    await go('/learn');
+    check((await page.locator('.lesson-list li').count()) > 50, `${view.name}: the course lists its lessons`);
+    await shot('learn');
+    await page.getByRole('link', { name: /^Start: lesson 1,/ }).click();
+    await page.waitForSelector('.wc');
+    await shot('lesson-rune');
+    let steps = 0;
+    for (; steps < 120; steps += 1) {
+      if (await page.getByRole('heading', { name: 'Lesson finished' }).count()) break;
+      const result = page.locator('.ex-result');
+      if (await result.count()) {
+        await result.getByRole('button', { name: 'Next' }).click();
+        continue;
+      }
+      const right = page.locator('.ex [data-correct="1"]');
+      if (await right.count()) {
+        await right.first().click();
+        continue;
+      }
+      const tiles = page.locator('.ex .tiles [data-step]');
+      if (await tiles.count()) {
+        const order = await tiles.evaluateAll((els) => els.map((e, i) => [Number(e.getAttribute('data-step')), i]).sort((a, b) => a[0] - b[0]).map((x) => x[1]));
+        for (const i of order) await tiles.nth(i).click();
+        await page.locator('.ex').getByRole('button', { name: 'Check' }).click();
+        continue;
+      }
+      for (const name of ['Next', 'Go on', 'Finish the lesson']) {
+        const b = page.getByRole('button', { name, exact: true });
+        if (await b.count()) {
+          await b.first().click();
+          break;
+        }
+      }
+    }
+    check((await page.getByRole('heading', { name: 'Lesson finished' }).count()) === 1, `${view.name}: lesson 1 can be worked through to the end (${steps} steps)`);
+    check((await page.getByText(/\d+ of \d+ answers right/).count()) === 1, `${view.name}: the lesson reports a score`);
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ztd.course.v1') ?? '{}'));
+    check(!!saved.done?.['1'] && Object.keys(saved.items ?? {}).length >= 5, `${view.name}: finishing the lesson is saved with its runes and words`);
+    check(Object.values(saved.items ?? {}).every((s) => s.box >= 1), `${view.name}: every item answered right is due for review later`);
+    await go('/learn');
+    check(await page.getByRole('link', { name: /^Continue: lesson 2,/ }).isVisible(), `${view.name}: the overview offers lesson 2 next`);
+    await go('/learn/8');
+    check((await page.locator('.cl-line .cl-word').count()) >= 3, `${view.name}: lesson 8 shows its first line word by word`);
+    await page.getByRole('button', { name: 'Build it up' }).click();
+    check((await page.locator('.wc-new').count()) >= 1 && (await page.locator('.cl-gloss:not(.cl-hidden)').count()) === 1, `${view.name}: building up shows the first word's card and gloss`);
+    await shot('lesson-build');
+    for (let i = 0; i < 6 && (await page.getByRole('button', { name: 'Next word' }).count()); i += 1) await page.getByRole('button', { name: 'Next word' }).click();
+    await page.getByRole('button', { name: 'The whole line' }).click();
+    check(await page.locator('.cl-english').isVisible(), `${view.name}: the whole line shows its translation`);
+    await shot('lesson-line');
+    await go('/learn/review');
+    check(await page.getByText('Nothing is due for review today.').isVisible(), `${view.name}: nothing is due on the day of the lesson`);
+
     await go('/settings');
     await shot('settings');
     const before = await page.evaluate(() => document.title);
@@ -132,6 +186,7 @@ try {
     const backupPath = await download.path();
     const backup = JSON.parse(readFileSync(backupPath, 'utf8'));
     check(backup.app === 'zuu-tinvaak-dovah' && backup.kind === 'backup', `${view.name}: backup produces a file`);
+    check(!!backup.course?.done?.['1'], `${view.name}: the backup holds the course progress`);
     await page.evaluate(() => localStorage.clear());
     await page.reload();
     await page.waitForSelector('main h1');

@@ -6,6 +6,7 @@ import { Screen } from '../src/App';
 import {
   backupFileName,
   defaultSettings,
+  emptyCourse,
   emptyProgress,
   loadProgress,
   loadSettings,
@@ -46,6 +47,10 @@ describe('shared constants', () => {
 describe('routes', () => {
   const routes: Route[] = [
     { name: 'home' },
+    { name: 'learn' },
+    { name: 'lesson', id: '1' },
+    { name: 'lesson', id: '8' },
+    { name: 'review' },
     { name: 'dictionary', q: '', label: null },
     { name: 'dictionary', q: 'storm voice', label: 'guide_website' },
     { name: 'word', key: "thu'um" },
@@ -75,6 +80,8 @@ describe('routes', () => {
       setSettings: () => undefined,
       progress: emptyProgress(),
       setProgress: () => undefined,
+      course: emptyCourse(),
+      setCourse: () => undefined,
     };
     for (const route of [...routes, { name: 'word', key: 'dovah' } as Route, { name: 'text', id: 'ww-animal-allegiance-1' } as Route, { name: 'not-found', hash: '#/x' } as Route]) {
       const html = render(

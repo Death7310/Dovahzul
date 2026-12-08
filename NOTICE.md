@@ -30,7 +30,7 @@ In plain words, for the writing, rulings and coined words: anyone may copy, shar
 | `research/data/pronunciation.json` | The per-word pronunciations are Thuum.org's (non-commercial, with credit). The rule for new words and its test results are the project's |
 | `research/data/word-status.json`, `fifth-edition-reconciliation.json` | Facts about which source lists and defines each word, drawn from both sources; the arrangement is the project's |
 
-In the app, each kind of material goes into its own data pack, so that each keeps its own terms: `project.json` (the project's own, CC BY-NC-SA 4.0), `thuum.json` (Thuum.org's, non-commercial with credit), `wiki.json` (UESP's, CC BY-SA 2.5) and `game-texts.json` (the game's inscriptions, no licence claimed; the app works without it). They are built by `app/scripts/build-packs.mjs`.
+In the app, each kind of material goes into its own data pack, so that each keeps its own terms: `project.json` (the project's own, CC BY-NC-SA 4.0), `thuum.json` (Thuum.org's, non-commercial with credit), `wiki.json` (UESP's, CC BY-SA 2.5) and `game-texts.json` (the game's inscriptions, the lines its dragons speak and its shouts, in the dragon language only, no licence claimed; the app works without it). They are built by `app/scripts/build-packs.mjs`.
 
 The Windows and Mac programs (`desktop/`) are built with Electron, which is MIT-licensed and contains Chromium and other open-source components; each program carries their licence texts (`LICENSE.electron.txt` and `LICENSES.chromium.html`). The Android program (`android/`) uses only the Android system's own WebView and carries no third-party code.
 

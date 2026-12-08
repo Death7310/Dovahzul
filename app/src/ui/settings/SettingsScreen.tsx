@@ -19,7 +19,7 @@ const PERSIST_TEXT: Record<PersistenceStatus, string> = {
 };
 
 export function SettingsScreen() {
-  const { settings, setSettings, progress, setProgress, packs } = useApp();
+  const { settings, setSettings, progress, setProgress, course, setCourse, packs } = useApp();
   const [persist, setPersist] = useState<PersistenceStatus | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -29,7 +29,7 @@ export function SettingsScreen() {
 
   const backup = () => {
     const now = new Date();
-    const file = makeBackup(settings, progress, now);
+    const file = makeBackup(settings, progress, now, course);
     const blob = new Blob([`${JSON.stringify(file, null, 1)}\n`], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -52,6 +52,7 @@ export function SettingsScreen() {
       if (!restoreBackup(b)) throw new Error('The browser refused to store the restored data.');
       setSettings({ ...b.settings });
       setProgress(b.progress);
+      if (b.course) setCourse(b.course);
       setMessage(`Restored the backup made ${b.created ? b.created.slice(0, 10) : 'on an unknown date'}.`);
     } catch (e) {
       setMessage(e instanceof Error ? e.message : 'The file could not be restored.');
@@ -79,7 +80,7 @@ export function SettingsScreen() {
       {!packs.gameTexts ? <p class="muted">The game texts component is not installed in this copy of the app.</p> : null}
 
       <h2>Backup</h2>
-      <p>Your settings and rune practice are kept only on this device. A backup file lets you move them or keep them safe.</p>
+      <p>Your settings, rune practice and course progress are kept only on this device. A backup file lets you move them or keep them safe.</p>
       <p>
         <button type="button" onClick={backup}>
           Save a backup file

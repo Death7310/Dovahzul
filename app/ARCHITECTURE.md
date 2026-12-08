@@ -23,10 +23,10 @@ Stack: Node 22, TypeScript (strict), Vite, Preact, vitest, vite-plugin-pwa. Depe
 | `scripts/render-glyph-sheet.ts` | Draws every rune on one sheet, for checking the drawings by eye |
 | `public/packs/` | The packs (generated, not committed) |
 | `src/types.ts` | Every shared type and constant |
-| `src/engine/` | Pure functions, no DOM: word key, spelling units, runes, dictionary join, analysis, search |
+| `src/engine/` | Pure functions, no DOM: word key, spelling units, runes, dictionary join, analysis, search; the course, its questions and the review schedule (`course.ts`, `exercises.ts`, `schedule.ts`) |
 | `src/glyphs/` | `Rune` and `RuneText`, drawn from the project's own claw marks (`glyphs.json`, `shapes.ts`) |
-| `src/store/` | Settings, practice progress, backup and restore, storage persistence, pack loading, `useApp()` |
-| `src/ui/` | One folder per part: `home`, `dictionary`, `read`, `runes`, `settings`, `about`, plus `shell` and `common` |
+| `src/store/` | Settings, practice progress, course progress, backup and restore, storage persistence, pack loading, `useApp()` |
+| `src/ui/` | One folder per part: `home`, `learn`, `dictionary`, `read`, `runes`, `settings`, `about`, plus `shell` and `common` |
 | `tests/` | Unit tests, and `smoke.mjs` for the browser |
 
 ## 3. The word key
@@ -41,8 +41,8 @@ Each kind of material is in its own file with its own terms (NOTICE.md):
 |---|---|---|
 | `project.json` | Every entry with its label, kind and switch; variants; parts of recorded forms; the six coined words; the endings the analyser knows; spelling and apostrophe rules; grammar rulings (the project's own examples only); rune sounds; label notes | CC BY-NC-SA 4.0 |
 | `thuum.json` | Per word: the Fifth Edition's definition, sources cited, word type and roles, pronunciation, doubts, and its commentary marked as commentary | Non-commercial, credit to Thuum.org |
-| `wiki.json` | Per word: the wiki editors' wording and wiki-only senses; per inscription: the translation and whether the game itself gives it; page revisions; names the wiki reads in game text | CC BY-SA 2.5 |
-| `game-texts.json` | The 64 distinct word-wall inscriptions exactly as recorded, in the wiki's rune-case. Dragon text only. Removable | No licence claimed |
+| `wiki.json` | Per word: the wiki editors' wording and wiki-only senses; per inscription: the translation and whether the game itself gives it; per dragon line (`sayings`): the editors' translation and its page; page revisions; names the wiki reads in game text | CC BY-SA 2.5 |
+| `game-texts.json` | The 64 distinct word-wall inscriptions exactly as recorded, in the wiki's rune-case; the lines dragons speak (`sayings`: speaker, line, game) and the three-word shouts (`shouts`). Dragon text only, no English. Removable | No licence claimed |
 | `manifest.json` | Version, counts, and per pack its source, credit, licence and SHA-256; the research files read, with their SHA-256 | |
 
 How the meaning of record is credited: the builder compares the meaning of record in `meanings.json` with the Fifth Edition's definition, then with the wiki's wording. The first that matches is the pack it is credited to (`meaningFrom` `thuum` or `wiki`). Where neither matches exactly (a meaning combined from two headings, a corrected misprint, a choice ruled individually), the text is the project's (`meaningFrom: 'project'`) and the word page says it was chosen from the sources shown.
@@ -77,11 +77,11 @@ If a rune had no drawing it would show as a dashed stand-in tile with its letter
 
 ## 7. Routes (hash routing, `src/ui/shell/router.ts`)
 
-`#/` home · `#/dictionary?q=&label=` · `#/word/<key>` · `#/runes` · `#/runes/convert` · `#/runes/practice` · `#/read` · `#/read/<text id>` · `#/settings` · `#/about`. `src/App.tsx` maps each route to its screen.
+`#/` home · `#/learn` · `#/learn/<lesson number>` · `#/learn/review` · `#/dictionary?q=&label=` · `#/word/<key>` · `#/runes` · `#/runes/convert` · `#/runes/practice` · `#/read` · `#/read/<text id>` · `#/settings` · `#/about`. `src/App.tsx` maps each route to its screen.
 
 ## 8. The store
 
-Settings and practice progress live in `localStorage` under `ztd.settings.v1` and `ztd.progress.v1`; nothing else is written to the device. Both switches are on by default. Practice moves a rune up one box (0–5) when answered right and back to box 0 when wrong; the next group of five runes opens when every rune so far is in box 2 or higher, commonest in inscriptions first (O N R K L, then AH D AA S U). A backup is a JSON file, `zuu-tinvaak-dovah-backup-YYYY-MM-DD.json`, holding the settings and progress; a damaged field is repaired to its default, and a newer format is refused in plain words. Settings show whether the browser has granted persistent storage and can ask for it.
+Settings, practice progress and course progress live in `localStorage` under `ztd.settings.v1`, `ztd.progress.v1` and `ztd.course.v1`; nothing else is written to the device. Both switches are on by default. Practice moves a rune up one box (0–5) when answered right and back to box 0 when wrong; the next group of five runes opens when every rune so far is in box 2 or higher, commonest in inscriptions first (O N R K L, then AH D AA S U). A backup is a JSON file, `zuu-tinvaak-dovah-backup-YYYY-MM-DD.json`, holding the settings, practice progress and course progress (an older backup without the course still restores, and leaves the course as it is); a damaged field is repaired to its default, and a newer format is refused in plain words. Settings show whether the browser has granted persistent storage and can ask for it.
 
 ## 9. Offline
 
@@ -95,6 +95,26 @@ The service worker precaches the app and all packs. After the first visit the ap
 
 `npm run build:native` builds the same app into `dist-native/` without the service worker, for the programs, which carry their files with them.
 
-- **Windows and Mac** (`../desktop/`): Electron. `main.cjs` serves `dist-native` from inside the program at `app://zuu-tinvaak-dovah/`, a private origin, so fetch, storage and the content security policy work as on the web. It opens one window, sends links to other sites to the system browser, refuses every permission request, and loads nothing from the network. Built by electron-builder: an NSIS installer for 64-bit Windows, and one `.dmg` for both kinds of Mac (universal), ad-hoc signed. With `ZTD_SELFTEST=<folder>` set, the program opens the main screens, checks them, saves pictures and a report, and quits.
+- **Windows and Mac** (`../desktop/`): Electron. `main.cjs` serves `dist-native` from inside the program at `app://zuu-tinvaak-dovah/`, a private origin, so fetch, storage and the content security policy work as on the web. It opens one window, sends links to other sites to the system browser, refuses every permission request, and loads nothing from the network. Built by electron-builder: an NSIS installer for 64-bit Windows, and one `.dmg` for both kinds of Mac (universal), ad-hoc signed. With `ZTD_SELFTEST=<folder>` set, the program opens the main screens and a course lesson, checks them, saves pictures and a report, and quits.
 - **Android** (`../android/`): one Java activity with a WebView. Requests for `https://appassets.androidplatform.net/` are answered from the packed files; any other request is refused, and the program asks for no permissions, so it cannot use the internet. Saving a backup goes through the system's "save to" picker; restoring through its file picker. From Android 11 the page is drawn edge to edge and kept clear of the system bars and the keyboard. Android 7.0 or later.
 - **The workflow** `.github/workflows/programs.yml` builds and tests all three on GitHub's machines: the desktop program on Linux, Windows and a Mac with its self-test; the Android program on an Android 15 emulator, checked by the text on screen. Then it publishes a release named after the version in `package.json`, once per version. The Android key is permanent when the repository has the secrets `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD`; otherwise each build makes its own.
+
+## 12. The course (`src/engine/course.ts`, `exercises.ts`, `schedule.ts`; `src/ui/learn/`)
+
+Why it is built this way, with sources: `docs/decisions-log.md` section 26.
+
+**Building it.** `buildCourse(packs, dict)` is pure and deterministic, and runs once per dictionary (about 0.2 s). From the game texts pack it takes three kinds of text: word walls (line by line), dragon lines (a line, or the parts the wiki splits it into, with the wiki's translation; parts with no English or editorial marks are left out) and shouts (three words; the English is the three meanings in order, and a shout with any word of unknown meaning is left out). Every word is analysed as in the reader (`analyseText`), and each line becomes a `CourseLine` of `CourseWord`s, each with its runes, the dictionary entries it teaches (`keys`: entries with a meaning that are not names, reserved words or endings) and a short gloss (`shortGloss`: the first sense of the meaning of record; endings by their meaning from `ENDING_GLOSS`).
+
+**The order.** Unit 1 is seven rune lessons, five runes each in `RUNE_ORDER` (commonest in inscriptions first), each with up to four real words made only of runes met so far. Then text lessons, each made greedily:
+1. Lesson 8 opens with `OPENING_TEXT` (Fus Ro Dah).
+2. Up to `WALL_LINES` (3) lines of a word wall: the wall already begun, else the one whose next line is cheapest, keeping `SPOKEN_ROOM` (2) new words free.
+3. Dragon lines and shouts, cheapest first, until `MAX_NEW` (6) new words or `MAX_LINES` (6) lines.
+4. Up to `MAX_REVIEW_READINGS` (2) texts whose words are all known, for fluency.
+
+A piece's cost is the sum of 1/frequency of its new words, frequency counted over all the dragon text, so common words come first. No lesson brings more than `HARD_NEW` (9) new words. Units after the first are `LESSONS_PER_UNIT` (8) lessons, each with the number of walls whose every word is taught by its end. The tests check that every word of every line is taught in or before its lesson, every line of every text is read, and the course without the game texts is the rune lessons alone.
+
+**Questions** (`exercises.ts`), seeded so the same seed gives the same round: `rune-name`, `rune-pick` (wrong choices are the runes that look most alike, by the overlap of their claw marks), `decode`, `meaning`, `form`, `spell` (rune tiles, with lookalike runes among them), `order` (a line's words, never shown in order) and `translate` (a line in runes, choose its English from lines near it). Every multiple-choice question has its answer among its choices exactly once (tested). A lesson's round: each new rune both ways; each new word decoded (if it uses a new rune), to meaning, and spelled (seven runes or fewer) or chosen by meaning; then each line put in order and translated. A missed question is asked again three questions later, at most twice. A review asks each due item one way, chosen by how often it has been asked, then translates two lines from lessons finished.
+
+**The schedule** (`schedule.ts`). Each rune and word is an item (`rune:O`, `word:fus`) with a box from 0 to 8. Meeting it in a lesson puts it in box 0; the first correct answer on a day moves it up one box and sets the next review `GAPS[box]` days on (1, 3, 7, 14, 30, 60, 120, 240); a second correct answer the same day changes nothing. A miss puts it in box 1, due the next day; answering it right after a miss that day leaves it there. An item left in box 0 at the end of its day is due the next day. Known: correct on three separate days, the last at least seven days after the one before. Recalled: correct on two days. Days are the device's local dates.
+
+**The screens.** `#/learn`: counts (runes and words met, words known, walls readable: every rune and word in the wall recalled), reviews due, the next lesson, every unit and lesson (none locked), the Latin-letters setting, and the method with its sources. `#/learn/<n>`: a rune lesson shows each rune, then its words, then practice; a text lesson shows each line in runes, then builds it up word by word (gloss beneath each word, a card for each new word, a grammar card where a ruling first applies), then the whole line with its English and credit; then practice; then every line of the lesson in runes alone, each word tappable for its meaning. `#/learn/review`: up to 20 due items, most overdue first. Each word and its gloss share one of six colours, chosen for at least 4.5:1 contrast in light and dark; position and an underline carry the same match, so nothing depends on colour alone. Latin letters under runes follow the setting: `fade` shows them until each of a word's runes has been recalled on two days (or reached box 3 in rune practice). Right and wrong answers are marked in words and by a solid or dashed border. Buttons carry `data-correct` and tiles `data-step` for the browser test.

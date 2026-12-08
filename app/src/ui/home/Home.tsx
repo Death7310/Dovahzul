@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Home: the name in runes and Latin letters, and the four parts of the app.
+// Home: the name in runes and Latin letters, and the parts of the app.
 import { latinToRunes } from '../../engine';
 import { RuneText } from '../../glyphs';
 import { useApp } from '../../store';
@@ -11,6 +11,11 @@ const NAME = "Zu'u Tinvaak Dovah";
 export function Home() {
   const { packs, settings, dict } = useApp();
   const parts: { route: Route; title: string; text: string }[] = [
+    {
+      route: { name: 'learn' },
+      title: 'Learn',
+      text: packs.gameTexts && settings.showGame ? 'A course: the runes, then real lines from the game, word by word.' : 'A course in the 34 runes.',
+    },
     { route: { name: 'dictionary', q: '', label: null }, title: 'Dictionary', text: `${dict.entries.length} words, each with where it comes from.` },
     { route: { name: 'runes' }, title: 'Runes', text: 'The 34 runes, a converter, and practice.' },
     {

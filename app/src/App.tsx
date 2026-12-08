@@ -2,12 +2,15 @@
 // The app: loads the packs, holds settings and progress, and shows the screen of the current route.
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { buildDictionary } from './engine';
-import { AppContext, loadPacks, loadProgress, loadSettings, saveProgress, saveSettings } from './store';
-import type { AppState, LoadedPacks, PracticeProgress, Route, Settings } from './types';
+import { AppContext, loadCourse, loadPacks, loadProgress, loadSettings, saveCourse, saveProgress, saveSettings } from './store';
+import type { AppState, CourseProgress, LoadedPacks, PracticeProgress, Route, Settings } from './types';
 import { AboutScreen } from './ui/about/AboutScreen';
 import { DictionaryScreen } from './ui/dictionary/DictionaryScreen';
 import { WordScreen } from './ui/dictionary/WordScreen';
 import { Home } from './ui/home/Home';
+import { LearnScreen } from './ui/learn/LearnScreen';
+import { LessonScreen } from './ui/learn/LessonScreen';
+import { ReviewScreen } from './ui/learn/ReviewScreen';
 import { ReadListScreen } from './ui/read/ReadListScreen';
 import { ReadTextScreen } from './ui/read/ReadTextScreen';
 import { ConverterScreen } from './ui/runes/ConverterScreen';
@@ -41,6 +44,12 @@ export function Screen({ route }: { route: Route }) {
       return <SettingsScreen />;
     case 'about':
       return <AboutScreen />;
+    case 'learn':
+      return <LearnScreen />;
+    case 'lesson':
+      return <LessonScreen key={route.id} lessonId={route.id} />;
+    case 'review':
+      return <ReviewScreen />;
     case 'not-found':
       return <Placeholder title="Page not found" note="There is nothing at this address." />;
   }
@@ -52,6 +61,7 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
   const [settings, setSettingsState] = useState<Settings>(loadSettings);
   const [progress, setProgressState] = useState<PracticeProgress>(loadProgress);
+  const [course, setCourseState] = useState<CourseProgress>(loadCourse);
 
   useEffect(() => {
     loadPacks().then(setPacks, (e: unknown) => setError(e instanceof Error ? e.message : String(e)));
@@ -93,6 +103,11 @@ export function App() {
     setProgress(next) {
       setProgressState(next);
       saveProgress(next);
+    },
+    course,
+    setCourse(next) {
+      setCourseState(next);
+      saveCourse(next);
     },
   };
 

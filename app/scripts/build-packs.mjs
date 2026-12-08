@@ -6,7 +6,7 @@
 //   project.json     the project's own rulings, labels and coined words    CC BY-NC-SA 4.0
 //   thuum.json       data compiled by Thuum.org (Fifth Edition)            non-commercial, credit
 //   wiki.json        the UESP wiki editors' wording and translations       CC BY-SA 2.5
-//   game-texts.json  the word-wall inscriptions as the game wrote them     the game's owners; removable
+//   game-texts.json  the word walls, shouts and dragon lines as the game wrote them  the game's owners; removable
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -53,6 +53,7 @@ const fifth = read('fifth-edition.json');
 const lexicon = read('canon-lexicon.json');
 const corpus = read('canon-corpus.json');
 const oov = read('corpus-oov.json');
+const shoutsData = read('canon-shouts.json');
 inputs.sort((a, b) => (a.file < b.file ? -1 : 1));
 
 const problems = [];
@@ -561,6 +562,48 @@ const wikiTexts = walls.map((t) => ({
   page: pageIndex(t.source_page, t.revid),
 }));
 
+// Dragon lines spoken in the games, for the course: each part with the wiki editors' English. A part the wiki gives no
+// English for is left out, and so is a line recorded twice. The dragon text goes in the game-texts pack, the English in the wiki pack.
+const normLine = (s) => String(s).toLowerCase().replace(/[^a-z']+/g, ' ').trim();
+const sayingParts = (t) => {
+  const segs = Array.isArray(t.segments) && t.segments.length
+    ? t.segments
+    : lines(t.dovahzul).map((d, i) => ({ dovahzul: d, english: lines(t.english ?? '')[i] ?? null }));
+  return segs
+    .map((s) => ({ dragon: String(s.dovahzul ?? '').trim(), english: s.english == null ? '' : String(s.english).trim() }))
+    .filter((s) => s.dragon !== '' && s.english !== '' && !s.english.startsWith('['));
+};
+const seenSayings = new Set();
+const sayingSource = corpus.texts
+  .filter((t) => t.type === 'dialogue' && t.english && !t.duplicate_of)
+  .sort((a, b) => (a.id < b.id ? -1 : 1))
+  .map((t) => ({ t, parts: sayingParts(t) }))
+  .filter(({ parts }) => {
+    if (!parts.length) return false;
+    const k = parts.map((p) => normLine(p.dragon)).join(' / ');
+    if (seenSayings.has(k)) return false;
+    seenSayings.add(k);
+    return true;
+  });
+const gameSayings = sayingSource.map(({ t, parts }) => ({
+  id: t.id,
+  speaker: nonEmpty(t.location_or_speaker) ?? 'not recorded',
+  lines: parts.map((p) => p.dragon),
+  game: t.source_title ?? null,
+}));
+const wikiSayings = sayingSource.map(({ t, parts }) => ({
+  id: t.id,
+  translation: parts.map((p) => p.english),
+  source: t.gloss_source ?? 'not recorded',
+  page: pageIndex(t.source_page, t.revid),
+}));
+
+// The shouts: three words of power each, with the shout's name in the game.
+const gameShouts = shoutsData.shouts
+  .filter((s) => Array.isArray(s.words) && s.words.length === 3)
+  .map((s) => ({ id: s.id, name: s.name, game: s.game ?? null, words: [...s.words].sort((a, b) => a.position - b.position).map((w) => w.word) }))
+  .sort((a, b) => (a.id < b.id ? -1 : 1));
+
 /* ---------- 10. write ---------- */
 
 const projectEntries = [...entries.values()].sort(byKey);
@@ -590,6 +633,7 @@ const wiki = {
   pages,
   words: [...wikiWords.values()].filter((w) => w.key).sort(byKey),
   texts: wikiTexts,
+  sayings: wikiSayings,
   // Words of game text that the wiki treats as names but its dictionary does not list (corpus-oov.json, class "name").
   names: oov.oov
     .filter((x) => x.class === 'name' && !entries.has(wordKey(x.token)))
@@ -600,6 +644,8 @@ const gamePack = {
   pack: 'game-texts', version,
   notice: 'Dragon-language text from the games belongs to its owners. It is quoted here for study and commentary, and no licence in it is claimed or granted. Unofficial fan project; not affiliated with, endorsed or sponsored by Bethesda Softworks, ZeniMax Media or Microsoft.',
   texts: gameTexts,
+  sayings: gameSayings,
+  shouts: gameShouts,
 };
 
 mkdirSync(OUT, { recursive: true });
@@ -630,6 +676,9 @@ const manifest = {
     wikiWords: wiki.words.length,
     wikiTexts: wikiTexts.length,
     gameTexts: withoutGameTexts ? 0 : gameTexts.length,
+    wikiSayings: wikiSayings.length,
+    gameSayings: withoutGameTexts ? 0 : gameSayings.length,
+    gameShouts: withoutGameTexts ? 0 : gameShouts.length,
   },
   packs: [
     {
@@ -652,8 +701,8 @@ const manifest = {
     },
     {
       id: 'wiki', file: 'wiki.json', present: true,
-      title: "The wiki editors' wording and the translations of the inscriptions",
-      source: `The Unofficial Elder Scrolls Pages (en.uesp.net): ${lexicon.meta.page}, revision ${lexicon.meta.revid}, and the word-wall pages (${pages.length - 1} pages, revisions recorded in the pack)`,
+      title: "The wiki editors' wording and the translations of the inscriptions and dragon lines",
+      source: `The Unofficial Elder Scrolls Pages (en.uesp.net): ${lexicon.meta.page}, revision ${lexicon.meta.revid}, and the word-wall and dialogue pages (${pages.length - 1} pages, revisions recorded in the pack)`,
       credit: 'The Unofficial Elder Scrolls Pages (UESP) and its editors.',
       licence: 'Creative Commons Attribution-ShareAlike 2.5', licenceId: 'CC-BY-SA-2.5',
       terms: 'Free to share and adapt with credit, under the same licence. It covers what the wiki\'s editors wrote, not the game text they quote.',
@@ -661,7 +710,7 @@ const manifest = {
     },
     {
       id: 'game-texts', file: 'game-texts.json', present: !withoutGameTexts,
-      title: "The game's own word-wall inscriptions",
+      title: "The game's own word-wall inscriptions, shouts and dragon lines",
       source: 'The Elder Scrolls V: Skyrim and its add-ons, as transcribed on the Unofficial Elder Scrolls Pages',
       credit: 'Bethesda Softworks / ZeniMax Media.',
       licence: 'No licence claimed or granted', licenceId: 'LicenseRef-Game-Text',
@@ -677,7 +726,7 @@ if (!quiet) {
   console.log(`packs ${version}${withoutGameTexts ? ' (without game texts)' : ''}`);
   for (const [k, v] of Object.entries(out)) console.log(`  ${k}.json  ${(v.bytes / 1024).toFixed(1)} KB`);
   console.log('  entries', projectEntries.length, JSON.stringify(byLabel));
-  console.log('  thuum words', thuumWords.length, ' wiki words', wiki.words.length, ' texts', gameTexts.length);
+  console.log('  thuum words', thuumWords.length, ' wiki words', wiki.words.length, ' texts', gameTexts.length, ' sayings', gameSayings.length, ' shouts', gameShouts.length);
   if (problems.length) {
     console.log(`  notes (${problems.length}):`);
     for (const p of problems) console.log(`   - ${p}`);

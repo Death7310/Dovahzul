@@ -34,7 +34,8 @@ Items 1 to 15 arise from the Dragon Language Dictionary, Fifth Edition (Thuum.or
 | 23 | Go-ahead to build and release | Given by the owner 2026-11-23 |
 | 24 | The first build: what it does, and what it needs from the owner | Built 2026-12-05; the owner answered all four items 2026-12-06 (section 24). Publishing waits on one setting the owner switches on |
 | 25 | The programs for Windows, Mac and Android | Asked for by the owner 2026-12-07 ("give me the Android apk, windows exe, and the dmg for my specific mac"); built and tested (section 25) |
-| 26 on | The order of sources where the game is silent (the part of A8 still open); further rulings on the language; the tasks only the owner can do | Queued |
+| 26 | The course: teaching the language to read, in the manner of a conversation course | Asked for by the owner 2026-12-08; built (section 26). Six choices made by the project wait for the owner's tap or ruling |
+| 27 on | The order of sources where the game is silent (the part of A8 still open); further rulings on the language; the tasks only the owner can do | Queued |
 
 ## 1. Where the dictionary is kept, and the public repository
 
@@ -384,6 +385,36 @@ Also fixed while finishing: in practice, answering a question could change the q
 - *Unsigned programs.* None of the three is signed with a paid developer certificate (Apple $99 a year; Windows code-signing certificates cost more), so each system warns once on first opening. The release notes say how to get past each warning. Signing can be added later without changing the programs.
 - *The Android signing key.* Until the repository has a permanent key (the secrets `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD`), each build is signed with a key made for that build. A later version then installs only after the earlier one is removed, and removing it deletes the program's progress unless a backup was saved first. A permanent key has been made and given to the owner privately; it is not in the repository.
 - *The icon* is still the placeholder letter Z.
+
+## 26. The course
+
+**Asked 2026-12-08:** "add a portion where you're using the most up-to-date linguistical methods in order to teach a person the language. In a format that's like similar to Mango, if that is the best framework and dynamic, we don't necessarily need an audio component, but using the runes, reading them natively, and then having the translation."
+
+**Is Mango's format the best framework?** Not on the evidence. Mango's own evidence of effect is one efficacy study it commissioned, run by outside academics but not peer reviewed, and with no comparison against another method. What Mango does on screen, though, lines up with findings that are well tested: a real sentence built up word by word, each word and its meaning in the same colour, then the whole sentence with its translation, then recall. The course keeps that presentation and builds the teaching from the research in `research/09`, `research/10` and `research/15`, not from Mango's claims.
+
+**What was built** (`app/src/engine/course.ts`, `exercises.ts`, `schedule.ts`; screens in `app/src/ui/learn/`; `app/ARCHITECTURE.md` section 12). A new **Learn** section: 99 lessons in 13 units, all from the game's own material, nothing written by the project.
+- *Unit 1, the runes (7 lessons).* Five runes a lesson, each with its letters and sound, then up to four real words made only of runes met so far, then practice. Teaching a new script as an explicit letter-to-sound code is what made adults read and generalise in trials with artificial scripts (Taylor, Davis & Rastle 2017; Rastle et al. 2021).
+- *Lessons 8 to 99, real lines.* Each lesson reads up to three lines of a word wall, then shouts and lines dragons speak, with at most six new words (mean 5.6), then two lines from earlier lessons with no new words, for fluency (Nation 2007). Each line is shown in runes, built up one word at a time with the word's meaning beneath it in the word's own colour, a card for each new word, and a grammar card where one of the owner's rulings first applies; then the whole line with its English. 542 words are taught; by the end every one of the 64 walls, 163 dragon lines and 56 shouts with known meanings has been read.
+- *Practice.* Questions mixed: rune to letters and back, with the most similar runes as the wrong choices (Brunmair & Richter 2019); word to meaning; meaning to word, built from rune tiles when the word is short (Webb 2009); a line's words put in order; a line read in runes alone and matched to its English. The answer is shown after every miss and the question asked again later (Pashler et al. 2005).
+- *Read it natively.* Every lesson ends with its lines in runes only, no letters, no glosses; a word can be tapped for its meaning and the English shown on request.
+- *Review, spaced over days.* Each rune and word met comes back the next day, then after 3, 7, 14, 30, 60, 120 and 240 days while it is recalled; a miss sends it back to one day (Kim & Webb 2022; Rawson, Dunlosky & Sciartelli 2013).
+- *Progress as capability* (design proposal 5.5): words met and known, and word walls the learner can read.
+- Progress is kept on the device and goes into backups; older backups still restore. Unit tests: 69. The browser test now works through lesson 1 to the end at phone and desktop width and checks the backup holds the course; the desktop and Android self-tests open a lesson.
+
+**Six choices the project made, each reversible. Tap to accept them, or rule otherwise:**
+1. **A plain review schedule, not FSRS.** The design proposal (5.3) named FSRS. The project used fixed growing gaps instead: no trial shows FSRS produces more learning, expanding and equal gaps do not differ on average (Latimier et al. 2021), and the evidence that matters is gaps of days and relearning on several days. FSRS can replace it later without touching the lessons.
+2. **The order is computed.** Lessons go by how common their new words are in the game's dragon text, and a wall once begun is finished before another is begun. No person chose the order.
+3. **Fus Ro Dah opens the lines (lesson 8)**, out of that order, because most learners already know it.
+4. **"Known" and "readable".** A word is known after correct recall on three separate days, the last at least a week after the one before (the starting value in 5.3). A wall counts as readable once every rune and word in it has been recalled on two days.
+5. **Latin letters fade.** Letters show under a word until each of its runes has been recalled on two days (or reached box 3 in rune practice); a setting can keep them always or drop them from the start (van de Pol, Volman & Beishuizen 2010).
+6. **What a gloss is.** Under each word, the first sense of its meaning of record, shortened; endings are shown by their meaning ("-s", "my"). The English of a dragon's line is the UESP editors' translation (CC BY-SA, credited). A shout has no translation of record, so its English is its three meanings in order, labelled as the dictionary's meanings word by word. Lines whose recorded text holds editorial marks ("Rek/Rok") or a word with no known meaning are left out.
+
+**Limits, plainly.**
+- The course has not been tried by a single learner. The design proposal's pass mark for this stage (pilot testers read an unseen inscription unaided) is untested. **Proposed next:** three to five testers take lessons 1 to 20 over two weeks; measure review accuracy at 7 and 30 days and reading of a wall not yet taught.
+- No audio, as asked; pronunciation is shown in IPA where the project has it.
+- The game's corpus is small: many words are met in only one or two real lines, fewer than the eight to ten meetings that reliable learning from reading needs (`research/15`). Graded text written for the course (design proposal 5.7) would fix this; it is not written.
+- How much of a text a reader must know is less settled than often claimed: Hu & Nation (2000) proposed 98%, a larger study found no threshold (Schmitt, Jiang & Grabe 2011), and a 2025 replication found no reliable difference between 90, 95 and 98% (Webb, Pellicer-Sánchez & Wang 2025). The course avoids the question by teaching every word before its line.
+- Not yet done from stage C of the build order: a sentence checker for writing, and a weekly target the learner sets (design proposal 5.5).
 
 ## Evidence notes for the queued proposals
 

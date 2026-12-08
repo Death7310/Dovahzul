@@ -6,6 +6,7 @@ import { routeHref } from './router';
 
 const NAV: { label: string; route: Route; section: string }[] = [
   { label: 'Home', route: { name: 'home' }, section: 'home' },
+  { label: 'Learn', route: { name: 'learn' }, section: 'learn' },
   { label: 'Dictionary', route: { name: 'dictionary', q: '', label: null }, section: 'dictionary' },
   { label: 'Runes', route: { name: 'runes' }, section: 'runes' },
   { label: 'Read', route: { name: 'read' }, section: 'read' },
@@ -23,6 +24,9 @@ export function sectionOf(route: Route): string {
       return 'runes';
     case 'text':
       return 'read';
+    case 'lesson':
+    case 'review':
+      return 'learn';
     case 'not-found':
       return '';
     default:

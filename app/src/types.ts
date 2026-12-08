@@ -194,6 +194,11 @@ export interface ManifestCounts {
   wikiTexts: number;
   /** Game texts in this build: 64, or 0 when the pack is left out. */
   gameTexts: number;
+  /** Translations of dragon lines in wiki.json. */
+  wikiSayings: number;
+  /** Dragon lines and shouts in this build; 0 when the pack is left out. */
+  gameSayings: number;
+  gameShouts: number;
 }
 
 export interface PackManifest {
@@ -504,6 +509,16 @@ export interface WikiText {
   page: number;
 }
 
+/** The wiki editors' English for one GameSaying, one string per part. */
+export interface WikiSaying {
+  id: TextId;
+  translation: string[];
+  /** How the wiki gives it, as recorded: "wiki hover gloss". */
+  source: string;
+  /** Index into WikiPack.pages. */
+  page: number;
+}
+
 export interface WikiPack {
   pack: 'wiki';
   version: string;
@@ -513,6 +528,8 @@ export interface WikiPack {
   words: WikiWord[];
   /** Sorted by id. One per game text. */
   texts: WikiText[];
+  /** Sorted by id. One per GameSaying. */
+  sayings: WikiSaying[];
   /** Words of game text the wiki reads as names that the dictionary does not list. Sorted by token. */
   names: { token: string; note: string }[];
 }
@@ -545,6 +562,28 @@ export interface GameText {
   seenInPlay: boolean | null;
 }
 
+/** A line of dragon speech from a game, for the course. Each part is one line of the lesson. */
+export interface GameSaying {
+  id: TextId;
+  /** Who says it, as recorded: "Alduin", "Tamed dragon (Dragonborn add-on, dragon riding)". */
+  speaker: string;
+  /** The words as the source writes them in Latin letters, one string per part: ["Alok", "Tiid boaan."]. Never altered. */
+  lines: string[];
+  /** The game, as recorded: "The Elder Scrolls V: Skyrim". Null where not recorded. */
+  game: string | null;
+}
+
+/** A shout: its three words of power, and its name in the game. */
+export interface GameShout {
+  /** "shout-unrelenting-force". */
+  id: string;
+  /** The shout's name in the game: "Unrelenting Force". */
+  name: string;
+  game: string | null;
+  /** The three words as written: ["Fus", "Ro", "Dah"]. */
+  words: string[];
+}
+
 export interface GameTextsPack {
   pack: 'game-texts';
   version: string;
@@ -552,6 +591,10 @@ export interface GameTextsPack {
   notice: string;
   /** The 64 distinct inscriptions, sorted by id. */
   texts: GameText[];
+  /** Dragon lines from dialogue that the wiki translates, each recorded once, sorted by id. */
+  sayings: GameSaying[];
+  /** The shouts of three words, sorted by id. */
+  shouts: GameShout[];
 }
 
 /* ---------- 3.6 the packs as loaded ---------- */
@@ -785,6 +828,9 @@ export type Route =
   | { name: 'text'; id: TextId }
   | { name: 'settings' }
   | { name: 'about' }
+  | { name: 'learn' }
+  | { name: 'lesson'; id: string }
+  | { name: 'review' }
   | { name: 'not-found'; hash: string };
 
 /* ====================================================================== */
@@ -797,6 +843,7 @@ export const APP_ID = 'zuu-tinvaak-dovah';
 export const STORAGE_KEYS = {
   settings: 'ztd.settings.v1',
   progress: 'ztd.progress.v1',
+  course: 'ztd.course.v1',
 } as const;
 
 export interface Settings extends ContentSwitches {
@@ -845,6 +892,8 @@ export interface BackupFile {
   appVersion: string;
   settings: Settings;
   progress: PracticeProgress;
+  /** The course progress. Absent in files made before the course existed; restoring such a file leaves the course as it is. */
+  course?: CourseProgress;
 }
 
 /** 'granted': the browser has promised to keep the data. 'not-granted': it may clear it. 'unsupported': the browser cannot say. */
@@ -865,13 +914,13 @@ export interface StoreApi {
   saveProgress(progress: PracticeProgress): boolean;
   /** Pure: the progress after one answer. Correct moves the rune up one box (5 at most); wrong sends it to box 0. */
   recordAnswer(progress: PracticeProgress, rune: RuneId, correct: boolean, now: Date): PracticeProgress;
-  /** Pure: the backup file for these settings and this progress. */
-  makeBackup(settings: Settings, progress: PracticeProgress, now: Date): BackupFile;
+  /** Pure: the backup file for these settings and this progress, and the course progress where given. */
+  makeBackup(settings: Settings, progress: PracticeProgress, now: Date, course?: CourseProgress): BackupFile;
   /** Pure: the file name for a backup made at `now`. */
   backupFileName(now: Date): string;
   /** Pure: read a backup file's text. Throws an Error whose message is plain English if the text is not a usable backup. */
   parseBackup(text: string): BackupFile;
-  /** Write a backup's settings and progress to the device. Returns false if the browser refused. */
+  /** Write a backup's settings and progress (and its course progress, if it has one) to the device. Returns false if the browser refused. */
   restoreBackup(backup: BackupFile): boolean;
   /** Has the browser granted persistent storage? */
   getPersistence(): Promise<PersistenceStatus>;
@@ -892,4 +941,171 @@ export interface AppState {
   progress: PracticeProgress;
   /** Replace the practice progress; saved to the device at once. */
   setProgress(progress: PracticeProgress): void;
+  /** The course progress, and its setter; saved to the device at once. */
+  course: CourseProgress;
+  setCourse(course: CourseProgress): void;
+}
+
+/* ====================================================================== */
+/* 11. The course (src/engine/course.ts, schedule.ts, exercises.ts)        */
+/* ====================================================================== */
+
+/** One thing practised on a schedule: a rune ("rune:AH") or a dictionary word ("word:dovah"). */
+export type ItemId = string;
+
+/** One word of a line of the course, as the text writes it, with its runes, analysis and word-by-word gloss. */
+export interface CourseWord {
+  t: 'word';
+  /** As written: "Dovahkiin", or in rune-case for a word wall: "DOVahKiiN". */
+  written: string;
+  /** Lower-cased Latin letters as written: "dovahkiin". */
+  latin: string;
+  runes: RuneToken[];
+  analysis: Analysis;
+  /** The word-by-word gloss: "dragon-born", "father-his/her/its", "(a name)". */
+  gloss: string;
+  /** The dictionary words this word is practised as, in order: one for most words, two or more for a compound. */
+  keys: WordKey[];
+}
+
+export type CourseSegment = CourseWord | { t: 'sep'; text: string };
+
+export interface CourseLine {
+  /** "<text id>:<line index>". */
+  id: string;
+  segments: CourseSegment[];
+  /** The English as the source gives it; for a shout, the word-by-word meanings. */
+  translation: string;
+}
+
+export interface CourseText {
+  id: TextId;
+  kind: 'shout' | 'saying' | 'wall';
+  /** "Shout: Unrelenting Force", "Alduin", "Word wall: Dismay". */
+  title: string;
+  /** Where or by whom, as recorded; or null. */
+  note: string | null;
+  lines: CourseLine[];
+  /** Credit for the English. */
+  credit: string;
+}
+
+/** What a learner is told about one word when it is first met. */
+export interface CourseWordCard {
+  key: WordKey;
+  /** The standard spelling: "Thu'um". */
+  display: string;
+  /** Runes of the standard spelling. */
+  runes: RuneToken[];
+  /** The short gloss used in lines and choices: "shout/voice". */
+  gloss: string;
+  /** The meaning of record, first sense. */
+  meaning: string;
+  label: Label;
+  wordClass: WordClass | null;
+  /** How it is said (IPA), as Thuum.org's Fifth Edition gives it; or null. */
+  said: string | null;
+  /** How often the word occurs in the course's texts. */
+  frequency: number;
+}
+
+/** A piece of a text read in a lesson: some or all of its lines. */
+export interface LessonReading {
+  text: TextId;
+  /** Line indexes, in order. */
+  lines: number[];
+  /** True where the reading brings no new word: practice in reading fluently. */
+  review: boolean;
+}
+
+export interface CourseLesson {
+  /** "1" to the number of lessons, as text: the address #/learn/<id>. */
+  id: string;
+  number: number;
+  unit: number;
+  kind: 'runes' | 'text';
+  title: string;
+  /** Rune lessons: the runes introduced. */
+  newRunes: RuneId[];
+  /** Words introduced, in the order they are first met. */
+  newWords: WordKey[];
+  readings: LessonReading[];
+  /** GrammarRuling ids first met in this lesson. */
+  grammar: string[];
+}
+
+export interface CourseUnit {
+  number: number;
+  title: string;
+  /** Lesson numbers, first and last. */
+  first: number;
+  last: number;
+  /** Word walls whose every word has been taught by the end of this unit. */
+  wallsReadable: number;
+}
+
+export interface Course {
+  units: CourseUnit[];
+  /** In order; lessons[i].number === i + 1. */
+  lessons: CourseLesson[];
+  words: ReadonlyMap<WordKey, CourseWordCard>;
+  texts: ReadonlyMap<TextId, CourseText>;
+  /** For each text, the number of the lesson by whose end every one of its words has been taught. */
+  readableAfter: ReadonlyMap<TextId, number>;
+  /** Totals, for the overview. */
+  totals: { walls: number; sayings: number; shouts: number; words: number };
+  /** True when the game's texts are present and switched on; without them the course is the rune lessons only. */
+  hasTexts: boolean;
+}
+
+/** One question. Every multiple-choice question has its answer among its choices, exactly once. */
+export type Exercise =
+  /** See a rune, choose its letters. */
+  | { kind: 'rune-name'; item: ItemId; rune: RuneId; choices: RuneId[] }
+  /** See letters, choose the rune. */
+  | { kind: 'rune-pick'; item: ItemId; rune: RuneId; choices: RuneId[] }
+  /** See a word in runes, choose its Latin spelling. */
+  | { kind: 'decode'; item: ItemId; key: WordKey; choices: string[]; answer: string }
+  /** See a word in runes, choose its meaning. */
+  | { kind: 'meaning'; item: ItemId; key: WordKey; choices: string[]; answer: string }
+  /** See a meaning, choose the word in runes. */
+  | { kind: 'form'; item: ItemId; key: WordKey; choices: WordKey[] }
+  /** See a meaning, build the word from rune tiles. */
+  | { kind: 'spell'; item: ItemId; key: WordKey; tiles: RuneToken[]; answer: RuneToken[] }
+  /** Put a line's words in order, from its English. `order` lists word positions in the order shown. */
+  | { kind: 'order'; line: string; order: number[] }
+  /** Read a line in runes only, choose its English. */
+  | { kind: 'translate'; line: string; choices: string[]; answer: string };
+
+/** The schedule of one item. Days are the learner's local dates, YYYY-MM-DD. */
+export interface ItemState {
+  /** 0: met, not yet recalled; 1 to 8: each correct recall on a later day moves it up one, a miss sends it back to 1. */
+  box: number;
+  /** The day it is next due. */
+  due: string;
+  /** The last three days on which it was recalled correctly, oldest first. */
+  goodDays: string[];
+  /** Answers given, and misses. */
+  reps: number;
+  lapses: number;
+  /** The last day it was missed, or null. */
+  missed: string | null;
+  /** When last answered, ISO 8601. */
+  last: string;
+}
+
+/** How Latin letters are shown under runes in lessons. 'fade': until the runes are known. */
+export type LatinHelp = 'fade' | 'always' | 'never';
+
+export interface CourseProgress {
+  schema: 1;
+  /** Only items met appear. */
+  items: Record<ItemId, ItemState>;
+  /** Lessons finished: lesson id -> when, ISO 8601. */
+  done: Record<string, string>;
+  /** Answers given per day, for the last 60 days: YYYY-MM-DD -> count. */
+  days: Record<string, number>;
+  latin: LatinHelp;
+  /** When last changed, ISO 8601; null if never. */
+  updated: string | null;
 }

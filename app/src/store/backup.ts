@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Backup to a file and restore from it (ARCHITECTURE.md section 8).
-import type { BackupFile, PracticeProgress, Settings } from '../types';
+import type { BackupFile, CourseProgress, PracticeProgress, Settings } from '../types';
 import { APP_ID } from '../types';
+import { normaliseCourse, saveCourse } from './course';
 import { normaliseProgress, saveProgress } from './progress';
 import { normaliseSettings, saveSettings } from './settings';
 
-export function makeBackup(settings: Settings, progress: PracticeProgress, now: Date): BackupFile {
+export function makeBackup(settings: Settings, progress: PracticeProgress, now: Date, course?: CourseProgress): BackupFile {
   return {
     app: APP_ID,
     kind: 'backup',
@@ -14,6 +15,7 @@ export function makeBackup(settings: Settings, progress: PracticeProgress, now: 
     appVersion: __APP_VERSION__,
     settings,
     progress,
+    ...(course ? { course } : {}),
   };
 }
 
@@ -49,11 +51,13 @@ export function parseBackup(text: string): BackupFile {
     appVersion: typeof v.appVersion === 'string' ? v.appVersion : '',
     settings: normaliseSettings(v.settings),
     progress: normaliseProgress(v.progress),
+    ...(v.course !== undefined ? { course: normaliseCourse(v.course) } : {}),
   };
 }
 
 export function restoreBackup(backup: BackupFile): boolean {
   const a = saveSettings(backup.settings);
   const b = saveProgress(backup.progress);
-  return a && b;
+  const c = backup.course ? saveCourse(backup.course) : true;
+  return a && b && c;
 }
