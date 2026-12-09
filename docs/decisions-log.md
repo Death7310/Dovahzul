@@ -34,7 +34,7 @@ Items 1 to 15 arise from the Dragon Language Dictionary, Fifth Edition (Thuum.or
 | 23 | Go-ahead to build and release | Given by the owner 2026-11-23 |
 | 24 | The first build: what it does, and what it needs from the owner | Built 2026-12-05; the owner answered all four items 2026-12-06 (section 24). Publishing waits on one setting the owner switches on |
 | 25 | The programs for Windows, Mac and Android | Asked for by the owner 2026-12-07 ("give me the Android apk, windows exe, and the dmg for my specific mac"); built and tested (section 25) |
-| 26 | The course: teaching the language to read, in the manner of a conversation course | Asked for by the owner 2026-12-08; built (section 26); released in version 0.2.0 at the owner's word ("yes"). Six choices made by the project wait for the owner's tap or ruling |
+| 26 | The course: teaching the language to read, in the manner of a conversation course | Asked for by the owner 2026-12-08; built (section 26); released in version 0.2.0 at the owner's word ("yes"). The six choices made by the project tapped by the owner 2026-12-09 |
 | 27 on | The order of sources where the game is silent (the part of A8 still open); further rulings on the language; the tasks only the owner can do | Queued |
 
 ## 1. Where the dictionary is kept, and the public repository
@@ -401,7 +401,7 @@ Also fixed while finishing: in practice, answering a question could change the q
 - *Progress as capability* (design proposal 5.5): words met and known, and word walls the learner can read.
 - Progress is kept on the device and goes into backups; older backups still restore. Unit tests: 69. The browser test now works through lesson 1 to the end at phone and desktop width and checks the backup holds the course; the desktop and Android self-tests open a lesson.
 
-**Six choices the project made, each reversible. Tap to accept them, or rule otherwise:**
+**Six choices the project made, each reversible. Tapped, all six, by the owner 2026-12-09 ("tap all six"):**
 1. **A plain review schedule, not FSRS.** The design proposal (5.3) named FSRS. The project used fixed growing gaps instead: no trial shows FSRS produces more learning, expanding and equal gaps do not differ on average (Latimier et al. 2021), and the evidence that matters is gaps of days and relearning on several days. FSRS can replace it later without touching the lessons.
 2. **The order is computed.** Lessons go by how common their new words are in the game's dragon text, and a wall once begun is finished before another is begun. No person chose the order.
 3. **Fus Ro Dah opens the lines (lesson 8)**, out of that order, because most learners already know it.
