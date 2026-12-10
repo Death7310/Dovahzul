@@ -831,6 +831,8 @@ export type Route =
   | { name: 'learn' }
   | { name: 'lesson'; id: string }
   | { name: 'review' }
+  /** The translator: `from` is the language typed in. */
+  | { name: 'translate'; from: 'english' | 'dragon'; q: string }
   | { name: 'not-found'; hash: string };
 
 /* ====================================================================== */

@@ -17,6 +17,7 @@ import { ConverterScreen } from './ui/runes/ConverterScreen';
 import { PracticeScreen } from './ui/runes/PracticeScreen';
 import { RuneChartScreen } from './ui/runes/RuneChartScreen';
 import { SettingsScreen } from './ui/settings/SettingsScreen';
+import { TranslateScreen } from './ui/translate/TranslateScreen';
 import { Placeholder } from './ui/shell/Placeholder';
 import { useRoute } from './ui/shell/router';
 import { NOTICE_TEXT, Shell } from './ui/shell/Shell';
@@ -50,6 +51,8 @@ export function Screen({ route }: { route: Route }) {
       return <LessonScreen key={route.id} lessonId={route.id} />;
     case 'review':
       return <ReviewScreen />;
+    case 'translate':
+      return <TranslateScreen from={route.from} q={route.q} />;
     case 'not-found':
       return <Placeholder title="Page not found" note="There is nothing at this address." />;
   }

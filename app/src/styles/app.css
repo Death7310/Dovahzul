@@ -829,3 +829,88 @@ button.cl-word {
 .ex-result .cl-line {
   justify-content: center;
 }
+
+/* Translate */
+.tr-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin: 0.25rem 0 0.75rem;
+}
+.chip {
+  min-height: 2.5rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 1.25rem;
+  font-size: 0.92rem;
+}
+.tr-label {
+  margin-top: 1rem;
+}
+.tr-gap {
+  color: var(--muted);
+  border-bottom-style: dashed;
+}
+.tr-gap-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 2px dashed var(--muted);
+  border-radius: 0.3rem;
+  font-weight: 700;
+}
+.tr-name {
+  font-style: italic;
+}
+.tr-latin {
+  font-size: 1.1rem;
+  margin: 0.75rem 0 0.25rem;
+  overflow-wrap: anywhere;
+}
+.tr-back {
+  font-size: 1.05rem;
+  overflow-wrap: anywhere;
+}
+.tr-how,
+.tr-words {
+  padding-left: 1.4rem;
+}
+.tr-words {
+  list-style: none;
+  padding-left: 0;
+}
+.tr-how li,
+.tr-words li {
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.tr-how p,
+.tr-words p {
+  margin: 0.15rem 0;
+}
+.tr-piece-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.4rem;
+  align-items: baseline;
+}
+.tr-en {
+  font-weight: 600;
+}
+.tr-dropped .tr-en,
+.tr-gap .tr-en {
+  font-weight: 400;
+}
+.tr-alts {
+  margin: 0.35rem 0;
+}
+.tr-alts button,
+.small-button {
+  min-height: 2.5rem;
+  padding: 0.25rem 0.75rem;
+}
+.tr-game {
+  margin: 0.4rem 0 0;
+}

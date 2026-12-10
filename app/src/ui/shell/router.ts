@@ -37,6 +37,10 @@ export function parseRoute(hash: string): Route {
   if (a === 'read' && b !== undefined) return { name: 'text', id: b };
   if (a === 'settings' && b === undefined) return { name: 'settings' };
   if (a === 'about' && b === undefined) return { name: 'about' };
+  if (a === 'translate' && b === undefined) {
+    const params = new URLSearchParams(queryPart);
+    return { name: 'translate', from: params.get('from') === 'dragon' ? 'dragon' : 'english', q: params.get('q') ?? '' };
+  }
   if (a === 'learn' && b === undefined) return { name: 'learn' };
   if (a === 'learn' && b === 'review') return { name: 'review' };
   if (a === 'learn' && b !== undefined && /^\d{1,4}$/.test(b)) return { name: 'lesson', id: String(Number(b)) };
@@ -77,6 +81,13 @@ export function routeHref(route: Route): string {
       return '#/learn/review';
     case 'lesson':
       return `#/learn/${encodeURIComponent(route.id)}`;
+    case 'translate': {
+      const params = new URLSearchParams();
+      if (route.from === 'dragon') params.set('from', 'dragon');
+      if (route.q !== '') params.set('q', route.q);
+      const query = params.toString();
+      return query === '' ? '#/translate' : `#/translate?${query}`;
+    }
     case 'not-found':
       return route.hash.startsWith('#') ? route.hash : `#${route.hash}`;
   }

@@ -105,7 +105,7 @@ Of the seven areas that blocked teaching outright, five are ruled (sound values,
 | **Forge** | Propose words and see them checked; browse rulings and open gaps |
 | **Reference** | Dictionary, grammar, rune converter, pronunciation guide |
 
-Every word, rule and sentence carries a visible label saying where it comes from. What the games contain and what this project adds are both shown by default, and a setting removes either (decided; log item 21). There is no translator that turns English sentences into dragon ones; dictionary lookup stays (log item 14).
+Every word, rule and sentence carries a visible label saying where it comes from. What the games contain and what this project adds are both shown by default, and a setting removes either (decided; log item 21). There is no translator that turns English sentences into dragon ones; dictionary lookup stays (log item 14). *Amended 2026-12-10 by log item 27: the owner chose a translator in both directions. English to dragon gives a labelled draft by rule from the dictionary and the rulings, and never makes a word: an English word the dictionary lacks is shown as a gap.*
 
 ---
 

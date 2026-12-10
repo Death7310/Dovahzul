@@ -62,6 +62,9 @@ describe('routes', () => {
     { name: 'text', id: 'ww-animal-allegiance-1' },
     { name: 'settings' },
     { name: 'about' },
+    { name: 'translate', from: 'english', q: '' },
+    { name: 'translate', from: 'english', q: "I am the Dragonborn. The computer's wing?" },
+    { name: 'translate', from: 'dragon', q: 'Fus Ro Dah\nxyzzy & fus' },
   ];
   it('every route survives a trip through its address', () => {
     for (const route of routes) expect(parseRoute(routeHref(route))).toEqual(route);
@@ -71,6 +74,7 @@ describe('routes', () => {
     expect(parseRoute('#')).toEqual({ name: 'home' });
     expect(parseRoute('#/nowhere').name).toBe('not-found');
     expect(parseRoute('#/dictionary?label=nonsense')).toEqual({ name: 'dictionary', q: '', label: null });
+    expect(parseRoute('#/translate?from=klingon&q=hi')).toEqual({ name: 'translate', from: 'english', q: 'hi' });
   });
   it('every route has a screen that renders, with the real packs', () => {
     const state: AppState = {

@@ -167,6 +167,32 @@ try {
     await go('/learn/review');
     check(await page.getByText('Nothing is due for review today.').isVisible(), `${view.name}: nothing is due on the day of the lesson`);
 
+    await go('/translate');
+    check((await page.locator('main h1').textContent()) === 'Translator', `${view.name}: the translator opens`);
+    const english = page.getByLabel('English', { exact: true });
+    const latinOut = page.locator('.tr-latin');
+    await english.fill('I am the Dragonborn.');
+    check((await latinOut.textContent()) === "Zu'u los Dovahkiin.", `${view.name}: "I am the Dragonborn." drafts as Zu'u los Dovahkiin.`);
+    check((await page.locator('.tr-draft svg.rune').count()) >= 10, `${view.name}: the draft is drawn in runes`);
+    check(await page.getByText('A draft by rule, not a line from the game.').isVisible(), `${view.name}: the draft is labelled as a draft`);
+    await shot('translate-english');
+    await english.fill('The computer is broken.');
+    check((await latinOut.textContent()) === '[computer] los krent.' && (await page.locator('.tr-draft .tr-gap').count()) === 1, `${view.name}: a word the dictionary lacks is a gap, not a made word`);
+    await english.fill('I know her.');
+    await page.getByRole('group', { name: 'Words for “her”' }).getByRole('button', { name: 'Ek', exact: true }).click();
+    check((await latinOut.textContent()) === "Zu'u [know] ek.", `${view.name}: choosing another offered word changes the draft`);
+    await english.fill('Ulfric fought in the war.');
+    await page.getByRole('button', { name: 'It is a name: keep it as written' }).click();
+    check((await latinOut.textContent()) === 'Ulfric drey krif ko kein.', `${view.name}: a gap can be kept as a name`);
+    await page.getByRole('button', { name: 'Read it word by word' }).click();
+    check((await page.getByLabel('Dragon language, in Latin letters').inputValue()) === 'Ulfric drey krif ko kein.' && /did fight in war/.test((await page.locator('.cl-english').first().textContent()) ?? ''), `${view.name}: the draft opens in Dragon to English`);
+    await page.getByRole('button', { name: 'English → Dragon' }).click();
+    check((await english.inputValue()) === 'Ulfric fought in the war.', `${view.name}: switching back keeps the English`);
+    await go('/translate?from=dragon&q=Fus%20Ro%20Dah');
+    check(/force balance push/.test((await page.locator('.cl-english').first().textContent()) ?? ''), `${view.name}: Fus Ro Dah reads as force balance push`);
+    check(await page.getByText('This line is in the game').isVisible(), `${view.name}: a line from the game is recognised`);
+    await shot('translate-dragon');
+
     await go('/settings');
     await shot('settings');
     const before = await page.evaluate(() => document.title);

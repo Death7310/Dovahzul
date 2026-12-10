@@ -35,7 +35,8 @@ Items 1 to 15 arise from the Dragon Language Dictionary, Fifth Edition (Thuum.or
 | 24 | The first build: what it does, and what it needs from the owner | Built 2026-12-05; the owner answered all four items 2026-12-06 (section 24). Publishing waits on one setting the owner switches on |
 | 25 | The programs for Windows, Mac and Android | Asked for by the owner 2026-12-07 ("give me the Android apk, windows exe, and the dmg for my specific mac"); built and tested (section 25) |
 | 26 | The course: teaching the language to read, in the manner of a conversation course | Asked for by the owner 2026-12-08; built (section 26); released in version 0.2.0 at the owner's word ("yes"). The six choices made by the project tapped by the owner 2026-12-09 |
-| 27 on | The order of sources where the game is silent (the part of A8 still open); further rulings on the language; the tasks only the owner can do | Queued |
+| 27 | A translator, which ruling 14.4 had ruled out | Asked for by the owner 2026-12-10 ("Let's also add a translator"); the owner chose both directions with safeguards, amending 14.4; built (section 27) |
+| 28 on | The order of sources where the game is silent (the part of A8 still open); further rulings on the language; the tasks only the owner can do | Queued |
 
 ## 1. Where the dictionary is kept, and the public repository
 
@@ -258,6 +259,7 @@ How a new word is made:
 2. Before coining, try what the language already has. Where English has two words for what the language treats as one idea, no new word is made.
 3. A coined word is defined by how it is used, with an explanation and examples, not by a single English word.
 4. The app has no automatic sentence translator. Dictionary lookup stays.
+   *Amended by the owner 2026-12-10 (item 27):* the app reads any dragon-language text word by word, and drafts English into the dragon language by rule from the dictionary and the rulings, labelled as a draft. It never makes a word: an English word the dictionary lacks is shown as a gap. Dictionary lookup stays.
 5. The first batch of missing words comes from the course's own conversation scenes. Lists of basic English concepts are a cross-check.
 
 Community vocabulary:
@@ -417,6 +419,68 @@ Also fixed while finishing: in practice, answering a question could change the q
 - Not yet done from stage C of the build order: a sentence checker for writing, and a weekly target the learner sets (design proposal 5.5).
 
 **Released 2026-12-08 as version 0.2.0**, on the owner's "yes": the programs for Windows, Mac and Android with the course. Version 0.1.0 for Android was signed with a key made for that build, so on Android 0.1.0 must be removed before 0.2.0 is installed (the release notes say so, with the backup step).
+
+## 27. The translator
+
+**Asked 2026-12-10:** "Let's also add a translator."
+
+**The conflict, put to the owner first.** Ruling 14.4 said the app has no automatic sentence translator. The reason was Thuum.org's history: a submission system built around a word-for-word translator fed about 6,000 fan words that were later abandoned (section 14; design proposal, research note 2). The owner was offered three courses: Dragon to English only, which 14.4 allows; both directions with safeguards, which amends 14.4; or no translator. **The owner chose both directions with safeguards (2026-12-10).** Ruling 14.4 is amended to match (section 14).
+
+**Why by rule, and not a trained translator.** All the dragon-language text in the game, as packed here, is about 2,000 words: 1,109 on the 64 word walls, 699 in dragons' spoken lines and 186 in shouts. Translators that learn from examples need far more parallel text than that. Neural translation does worse than older statistical systems when training data is scarce, and needs much more of it to catch up (Koehn & Knowles 2017, "Six challenges for neural machine translation", the challenge of the amount of training data; doi:10.18653/v1/W17-3204). Where a language has no such corpus, the established approach is rule-based transfer: a bilingual dictionary and written rules, as in the Apertium platform (Forcada et al. 2011, *Machine Translation* 25(2), 127–144; doi:10.1007/s10590-011-9090-0). The translator here is a small instance of that approach. It is limited to the owner's rulings, and every step can be checked.
+
+**What was built** (`app/src/engine/translate.ts`; screen `app/src/ui/translate/`; `app/ARCHITECTURE.md` section 13). A new **Translate** section, `#/translate`.
+- *Dragon to English, any text.* Each word is read by the same analyser as the Read section and the course, and the result is a literal reading made from each word's first meaning in order. The screen shows:
+  - each line in runes with Latin letters;
+  - a list of the words, each with its label, its explanation and a link to the dictionary;
+  - which words could not be explained;
+  - when a line is one of the game's own, that it is, with the line's translation of record and its credit.
+- *English to Dragon, a draft by rule.*
+  - *Contractions and endings.* Contractions are opened ("don't" becomes "do not"). English endings are traced back to the plain word, so "wolves" is found under "wolf" and "fought" under "fight".
+  - *Dictionary words.* Each English word or phrase of up to four words is looked up through an index of the dictionary's meanings, which holds 725 English words and phrases. Game words rank first, then the printed guide and the project's ratified words, then the rest. Among equals, words that are more common in the game's text come first.
+  - *The rulings applied:*
+
+    | Ruling | What it covers |
+    |---|---|
+    | G06 | pronouns |
+    | G07 | "my", "your" and the rest as separate words; "its" as the ending -i'i; "the dragon's wing" turned into "wing of dragon" with do |
+    | G08 | the plural, by doubling the last letter and adding e |
+    | G09 | drey for the past, fen and fent for the future, lost for "have done", los and lost for "is" and "was", the -aan form after them, and wah before a verb |
+    | G11 | the question words |
+    | G12 | ni before the verb, and nid |
+    | G14 | articles left out |
+    | G20 | "don't" as a command |
+
+  - *How the draft is shown.*
+    - It is drawn in runes, with Latin letters under each word and the English beneath.
+    - It is labelled **"A draft by rule, not a line from the game … checked for form, not for meaning"**.
+    - Each piece is explained, with the ruling it follows.
+    - Where the dictionary or a ruling offers more than one word, the reader can choose another (ek or rek for "her"; fod, rul or wuz for "when"). The draft keeps that choice.
+  - *Read back.* The draft is read back word by word by the analyser, which knows nothing of the English. This is a check that every word is a dictionary word or a form the rulings make, and the tests require it of every draft they make.
+- *The safeguards.*
+  1. **It never makes a word.** An English word the dictionary has no word for is shown as a gap ("[computer]"), drawn as an empty box, and left out of the runes and of the copied letters. The screen says why and links to the dictionary.
+  2. **Names.**
+     - A word the dictionary has as a name is used as recorded.
+     - A capitalised word inside a sentence is kept as written as a name. Since "Alduin is the World-Eater" gives "[Alduin] los Lein [eater]", a word after a hyphen is never taken as a name.
+     - At the start of a sentence a capital proves nothing, so the word is a gap until the reader marks it as a name.
+  3. **Gaps are not a word list.** The gaps are not collected, counted or sent anywhere. The app has no submission channel. Ruling 14.1 is unchanged: a new word starts from the dragon-language sentence it is needed for, and only the owner ratifies it.
+  4. **Labels everywhere.** Every word in a draft shows its label (game, guide, coined and so on). The draft as a whole is labelled as not from the game.
+- *Tests.* 29 unit tests in `app/tests/translate.test.ts`:
+  - 14 English sentences with their expected drafts;
+  - gaps and names;
+  - choices that stay on their English word;
+  - a check that the analyser explains every word in every draft.
+
+  The browser test drafts sentences at phone and desktop width, chooses another word, marks a name and reads a shout. The desktop and Android self-tests open a draft.
+
+**Learners and translators.** Studies of learners writing in a second language found that machine translation helps when they compare its output with their own and are told its limits (Lee 2020, *Computer Assisted Language Learning* 33(3), 157–175; doi:10.1080/09588221.2018.1553186). Those studies used English and a commercial translator, so they bear on this design only by analogy. The piece-by-piece explanations and the read-back are meant to do the job of that comparison.
+
+**Limits, plainly.**
+- **Form, not meaning.** A draft can be well formed and still not say what was meant. Nobody who knows the language checks it, and the game has no native speaker to ask.
+- **English word order.** Apart from possessives and ni, the draft keeps the English order. The rulings settle no other order, so the draft does not invent one.
+- **Idioms are translated word for word.** "Give up" gives "ofan [up]". Words with no ruling, such as "can", "would" and "must", are gaps unless the dictionary has them.
+- **Sense.** The draft takes the dictionary word ranked first for an English word, which may be the wrong sense. The others are offered.
+- **Small coverage.** Common English words such as "know", "go", "sleep", "can" and "because" have no word in the dictionary, so most everyday sentences have gaps. The gaps are the honest result: the game's vocabulary is small. Filling them is the forge's work, one sentence at a time, and the translator does not do it.
+- **Literal readings.** The Dragon to English reading is literal. It does not reorder words or smooth the English.
 
 ## Evidence notes for the queued proposals
 

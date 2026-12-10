@@ -8,6 +8,7 @@ const NAV: { label: string; route: Route; section: string }[] = [
   { label: 'Home', route: { name: 'home' }, section: 'home' },
   { label: 'Learn', route: { name: 'learn' }, section: 'learn' },
   { label: 'Dictionary', route: { name: 'dictionary', q: '', label: null }, section: 'dictionary' },
+  { label: 'Translate', route: { name: 'translate', from: 'english', q: '' }, section: 'translate' },
   { label: 'Runes', route: { name: 'runes' }, section: 'runes' },
   { label: 'Read', route: { name: 'read' }, section: 'read' },
   { label: 'Settings', route: { name: 'settings' }, section: 'settings' },

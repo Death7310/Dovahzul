@@ -30,7 +30,7 @@ The project's own work is licensed as follows: program code under the GNU Genera
 
 ## Status
 
-Research is complete. The project owner rules on the design one decision at a time; `docs/decisions-log.md` records each ruling. The first release of the app is built (`app/`): the dictionary, the runes, the 64 word-wall inscriptions explained word by word, a course that teaches reading the runes and the game's own lines with spaced review (`docs/decisions-log.md` section 26), and the settings, working with no connection. The runes are the project's own drawings, with each mark placed by measuring a picture of the rune table. Nothing here is legal advice.
+Research is complete. The project owner rules on the design one decision at a time; `docs/decisions-log.md` records each ruling. The first release of the app is built (`app/`): the dictionary, the runes, the 64 word-wall inscriptions explained word by word, a course that teaches reading the runes and the game's own lines with spaced review (`docs/decisions-log.md` section 26), a translator that reads dragon-language text word by word and drafts English into it by rule without ever making up a word (section 27), and the settings, working with no connection. The runes are the project's own drawings, with each mark placed by measuring a picture of the rune table. Nothing here is legal advice.
 
 To build the app: Node 22, then in `app/` run `npm ci` and `npm run build`; the result is in `app/dist/`. `npm test` and `npm run smoke` check it.
 

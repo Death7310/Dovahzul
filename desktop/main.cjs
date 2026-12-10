@@ -172,6 +172,9 @@ async function selfTest(w, outDir) {
     await go('#/learn/8');
     await until('a course lesson shows its line word by word', `document.querySelectorAll('.cl-line .cl-word svg.rune').length > 2 && String(document.querySelectorAll('.cl-line .cl-word').length)`);
     await picture('learn');
+    await go('#/translate?q=I%20am%20the%20Dragonborn.');
+    await until('the translator drafts a sentence in runes', `(document.querySelector('.tr-latin') || {}).textContent === "Zu'u los Dovahkiin." && document.querySelectorAll('.tr-draft svg.rune').length > 9 && 'drafted'`);
+    await picture('translate');
     await go('#/word/pahklok');
     await until('a word page opens', `(document.querySelector('main h1') || {}).textContent === 'Pahklok' && 'Pahklok'`);
     await until('settings are kept on the device', `(localStorage.setItem('ztd.selftest', '1'), localStorage.getItem('ztd.selftest') === '1' && (localStorage.removeItem('ztd.selftest'), 'yes'))`);

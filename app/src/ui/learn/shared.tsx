@@ -77,7 +77,8 @@ export function LineView({
   line: CourseLine;
   upTo?: number;
   glosses?: boolean;
-  latin?: boolean;
+  /** Show the Latin letters: true when the learner still needs them, 'always' for every word, false never. */
+  latin?: boolean | 'always';
   current?: number;
   big?: boolean;
 }) {
@@ -95,7 +96,7 @@ export function LineView({
         const content = (
           <>
             <RuneText tokens={s.runes} label={s.latin} size={big ? '2em' : '1.6em'} />
-            {latin && latinFor(s.runes) ? <span class="cl-latin" aria-hidden="true">{s.latin}</span> : null}
+            {latin === 'always' || (latin && latinFor(s.runes)) ? <span class="cl-latin" aria-hidden="true">{s.latin}</span> : null}
             <span class={`cl-gloss${shownGloss ? '' : ' cl-hidden'}`}>{shownGloss ? s.gloss : '·'}</span>
           </>
         );

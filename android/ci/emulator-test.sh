@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Installs the APK on a running emulator, opens five screens, and checks each by its text on screen.
+# Installs the APK on a running emulator, opens six screens, and checks each by its text on screen.
 # Pictures are printed to the log as base64 between ZTD-PICTURE markers. Exits 1 if a check fails.
 set -uo pipefail
 APK="$1"
@@ -30,6 +30,7 @@ check '#/dictionary?q=dovah' "Dragon" dictionary
 check '#/runes' "34 runes" runes
 check '#/read/ww-dismay-1' "All inscriptions" read
 check '#/learn/8' "Build it up" learn
+check '#/translate?q=I%20am%20the%20Dragonborn.' "los Dovahkiin." translate
 echo "--- what the page logged:"
 adb logcat -d -s chromium:V | grep -iE "console|error|refused|uncaught" | tail -20
 exit $fail

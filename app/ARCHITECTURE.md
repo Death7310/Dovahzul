@@ -23,10 +23,10 @@ Stack: Node 22, TypeScript (strict), Vite, Preact, vitest, vite-plugin-pwa. Depe
 | `scripts/render-glyph-sheet.ts` | Draws every rune on one sheet, for checking the drawings by eye |
 | `public/packs/` | The packs (generated, not committed) |
 | `src/types.ts` | Every shared type and constant |
-| `src/engine/` | Pure functions, no DOM: word key, spelling units, runes, dictionary join, analysis, search; the course, its questions and the review schedule (`course.ts`, `exercises.ts`, `schedule.ts`) |
+| `src/engine/` | Pure functions, no DOM: word key, spelling units, runes, dictionary join, analysis, search; the course, its questions and the review schedule (`course.ts`, `exercises.ts`, `schedule.ts`); the translator (`translate.ts`) |
 | `src/glyphs/` | `Rune` and `RuneText`, drawn from the project's own claw marks (`glyphs.json`, `shapes.ts`) |
 | `src/store/` | Settings, practice progress, course progress, backup and restore, storage persistence, pack loading, `useApp()` |
-| `src/ui/` | One folder per part: `home`, `learn`, `dictionary`, `read`, `runes`, `settings`, `about`, plus `shell` and `common` |
+| `src/ui/` | One folder per part: `home`, `learn`, `dictionary`, `translate`, `read`, `runes`, `settings`, `about`, plus `shell` and `common` |
 | `tests/` | Unit tests, and `smoke.mjs` for the browser |
 
 ## 3. The word key
@@ -77,7 +77,7 @@ If a rune had no drawing it would show as a dashed stand-in tile with its letter
 
 ## 7. Routes (hash routing, `src/ui/shell/router.ts`)
 
-`#/` home · `#/learn` · `#/learn/<lesson number>` · `#/learn/review` · `#/dictionary?q=&label=` · `#/word/<key>` · `#/runes` · `#/runes/convert` · `#/runes/practice` · `#/read` · `#/read/<text id>` · `#/settings` · `#/about`. `src/App.tsx` maps each route to its screen.
+`#/` home · `#/learn` · `#/learn/<lesson number>` · `#/learn/review` · `#/dictionary?q=&label=` · `#/word/<key>` · `#/translate?from=dragon&q=` (`from` left out for English) · `#/runes` · `#/runes/convert` · `#/runes/practice` · `#/read` · `#/read/<text id>` · `#/settings` · `#/about`. `src/App.tsx` maps each route to its screen.
 
 ## 8. The store
 
@@ -118,3 +118,53 @@ A piece's cost is the sum of 1/frequency of its new words, frequency counted ove
 **The schedule** (`schedule.ts`). Each rune and word is an item (`rune:O`, `word:fus`) with a box from 0 to 8. Meeting it in a lesson puts it in box 0; the first correct answer on a day moves it up one box and sets the next review `GAPS[box]` days on (1, 3, 7, 14, 30, 60, 120, 240); a second correct answer the same day changes nothing. A miss puts it in box 1, due the next day; answering it right after a miss that day leaves it there. An item left in box 0 at the end of its day is due the next day. Known: correct on three separate days, the last at least seven days after the one before. Recalled: correct on two days. Days are the device's local dates.
 
 **The screens.** `#/learn`: counts (runes and words met, words known, walls readable: every rune and word in the wall recalled), reviews due, the next lesson, every unit and lesson (none locked), the Latin-letters setting, and the method with its sources. `#/learn/<n>`: a rune lesson shows each rune, then its words, then practice; a text lesson shows each line in runes, then builds it up word by word (gloss beneath each word, a card for each new word, a grammar card where a ruling first applies), then the whole line with its English and credit; then practice; then every line of the lesson in runes alone, each word tappable for its meaning. `#/learn/review`: up to 20 due items, most overdue first. Each word and its gloss share one of six colours, chosen for at least 4.5:1 contrast in light and dark; position and an underline carry the same match, so nothing depends on colour alone. Latin letters under runes follow the setting: `fade` shows them until each of a word's runes has been recalled on two days (or reached box 3 in rune practice). Right and wrong answers are marked in words and by a solid or dashed border. Buttons carry `data-correct` and tiles `data-step` for the browser test.
+
+## 13. The translator (`src/engine/translate.ts`; `src/ui/translate/`)
+
+Why it is built this way, with sources and limits: `docs/decisions-log.md` item 27, which amends ruling 14.4.
+
+**Dragon to English.** `readDragon(text, dict, names?)` runs each line through `latinLine`, so the words are read by `analyseToken` exactly as in the reader and the course. It returns the lines, a literal reading per line (glosses in order; `[word?]` for a word not explained; a name with its capital) and the words not explained. The screen shows each line with `LineView` (`latin="always"`), the word list with labels and explanations, and, when a line's words match a line of the game the course reads, that line's translation of record and credit.
+
+**English to Dragon.** `buildTranslator(packs, dict)` makes an English index from the meanings of record of entries of kind `word` or `recorded_form`. Each sense is split on `|`, `/`, `,`, `;`, ` - ` and ` = `, with brackets and quotes removed, and English phrases of up to `MAX_PHRASE` (4) words are kept. A candidate's score is its label rank × 10 (game 0; guide and coined 1; guide website 2; later game and source untraced 3; recorded form 4) + sense index × 3 + alternative index × 0.5 − log(1 + its count in the game's dragon text). Names, variants and reserved words are never offered. The index is built once per dictionary (about 20 ms; 725 phrases with every pack). The screen caches it in a `WeakMap`.
+
+`draftDragon(text, tr, { choices, names })` works in this order:
+
+1. It cuts the English into tokens. Contractions are opened, "X's Y" is turned into "Y of X", and a word after a hyphen is lower-cased so that it is never taken as a name.
+2. For each token, it tries a dictionary phrase of 4, 3, then 2 words first. A phrase that loses a word to `phrase()` (a leading "to" or "the") is skipped.
+3. Otherwise the rulings decide, in the order of the code: articles, its, her, possessives, pronouns, of, not, no, will/shall, be, did, do/does, have/has/had, been, is/are/am, was/were, to, when, then question words.
+4. Otherwise it uses a dictionary name, then a dictionary word with the English ending traced back by `englishLemmas`:
+   - a plural marked on nouns (`pluralOf`);
+   - a past given drey + verb, the -aan form after los, lost or kos (`aanOf`), or the plain verb after lost "have";
+   - "its" as -i'i (`itsOf`).
+
+   After "have", the plain verb is looked up before an exact match, so "have killed" gives lost krii, not lost kriaan.
+5. Otherwise the token is a name (a capital inside a sentence, or the reader's choice) or a gap.
+6. A last pass moves ni before los, lost and kos.
+
+Each `DraftPiece` carries the following:
+
+| Field | What it holds |
+|---|---|
+| `kind` | word, grammar, dropped, gap, name or sep |
+| the English | as typed |
+| the form | the dragon-language form, or null |
+| the key | the dictionary word used |
+| `alts` | the other words offered |
+| `how` | how the piece was made, in plain words |
+| `rule` | the ruling id |
+| `at` | the index of its English token |
+
+`at` does not move when a choice is made, so `choices` (token → word key) and `names` (token → keep as a name, or not) stay on their word. `text` writes gaps as `[word]`; `clean` leaves them out, and is what is drawn in runes, copied and read back. A choice of a word that is not offered for that piece is ignored.
+
+**The screen.** `#/translate` has a direction switch, a text box (the text is in the address, so a link or the Back button brings it back) and example buttons. In English to Dragon it shows:
+- the draft's label;
+- the draft in runes, with Latin letters and the English under each word, gaps as dashed boxes;
+- the Latin line, with "Copy the letters" and "Read it word by word" (which opens the draft in Dragon to English);
+- a note on any gaps;
+- the read-back;
+- "How it was made", one row per piece, with its label and ruling, the offered words as pressed or unpressed buttons, "It is a name" on a gap, and a dictionary link.
+
+The last text in each direction, and the choices for the current English text, are kept while the app is open.
+
+**Tests.** `tests/translate.test.ts` covers the rulings as functions, 14 sentences with their drafts, gaps, names, choices and ni. For every word of a set of drafts it checks that `analyseToken` explains the word and that the read-back leaves nothing unexplained. `tests/smoke.mjs` drafts, chooses, names, reads back and reads a shout, at phone and desktop width.
+

@@ -17,6 +17,11 @@ export function Home() {
       text: packs.gameTexts && settings.showGame ? 'A course: the runes, then real lines from the game, word by word.' : 'A course in the 34 runes.',
     },
     { route: { name: 'dictionary', q: '', label: null }, title: 'Dictionary', text: `${dict.entries.length} words, each with where it comes from.` },
+    {
+      route: { name: 'translate', from: 'english', q: '' },
+      title: 'Translate',
+      text: 'Dragon to English word by word; English to Dragon as a draft by rule that never makes up a word.',
+    },
     { route: { name: 'runes' }, title: 'Runes', text: 'The 34 runes, a converter, and practice.' },
     {
       route: { name: 'read' },
