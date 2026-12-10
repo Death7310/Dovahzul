@@ -82,8 +82,8 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
         web.addJavascriptInterface(new Bridge(), "ZtdAndroid");
-        updater = new Updater(this, state -> runOnUiThread(() -> {
-            if (web != null) web.evaluateJavascript("window.dispatchEvent(new CustomEvent('ztd-update',{detail:" + state + "}));", null);
+        updater = new Updater(this, json -> runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.dispatchEvent(new CustomEvent('ztd-update',{detail:" + json + "}));", null);
         }));
         IntentFilter statusFilter = new IntentFilter(Updater.STATUS);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(updateStatus, statusFilter, Updater.PERMISSION, null, Context.RECEIVER_NOT_EXPORTED);
