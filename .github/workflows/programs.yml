@@ -109,16 +109,20 @@ jobs:
           find "$programs" -maxdepth 2 -iname '*Tinvaak Dovah.exe' ! -iname 'Uninstall*' | tee installed.txt
           test "$(wc -l < installed.txt)" -eq 1
           program=$(head -n 1 installed.txt)
-          # NSIS keeps each file's build time, so times cannot show a rewrite. Damage the installed program instead:
-          # the update must put it back byte for byte.
-          cp "$program" "$RUNNER_TEMP/program-before.exe"
-          printf 'damaged' > "$program"
+          # NSIS keeps each file's build time, so times cannot show a rewrite. Damage the installed copy of the app's own
+          # code instead: the update must put it back byte for byte. The virus scanner may hold a new file for a while.
+          code="$(dirname "$program")/resources/app.asar"
+          test -f "$code"
+          cp "$code" "$RUNNER_TEMP/app-before.asar"
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do printf 'damaged' 2>/dev/null > "$code" && break; sleep 5; done
+          if cmp -s "$code" "$RUNNER_TEMP/app-before.asar"; then echo "FAIL could not damage $code to test the update"; exit 1; fi
           # The updater's own flags (desktop/update.cjs) less --force-run, which would open the program here.
           "$exe" --updated /S
-          if cmp -s "$program" "$RUNNER_TEMP/program-before.exe"; then
-            echo "ok   the update wrote the program again at $program"
+          test -f "$program"
+          if cmp -s "$code" "$RUNNER_TEMP/app-before.asar"; then
+            echo "ok   the update wrote the installed copy again at $(dirname "$program")"
           else
-            echo "FAIL the update did not restore $program"; ls -l "$(dirname "$program")"; exit 1
+            echo "FAIL the update did not restore $code"; ls -l "$(dirname "$code")"; exit 1
           fi
       - run: ls -l release
       - uses: actions/upload-artifact@v4
