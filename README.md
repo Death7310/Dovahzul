@@ -34,7 +34,7 @@ Research is complete. The project owner rules on the design one decision at a ti
 
 To build the app: Node 22, then in `app/` run `npm ci` and `npm run build`; the result is in `app/dist/`. `npm test` and `npm run smoke` check it.
 
-Programs for Windows, Mac and Android are built from the same app by `.github/workflows/programs.yml` on GitHub's own machines (`desktop/` for Windows and Mac, `android/` for Android). Each is tested there, and each new version is published on the repository's Releases page.
+Programs for Windows, Mac and Android are built from the same app by `.github/workflows/programs.yml` on GitHub's own machines (`desktop/` for Windows and Mac, `android/` for Android). Each is tested there, and each new version is published on the repository's Releases page. From the version after 0.2.0, each program can update itself: Settings, Version and updates, Check for updates. It asks GitHub only when the button is pressed, checks the download against GitHub's checksum, and on Android also checks that the new version is signed with the same key (`docs/decisions-log.md` section 28).
 
 The app is published at <https://death7310.github.io/Dovahzul/> by `.github/workflows/pages.yml`, which tests, builds and publishes it on every push to the default branch. It goes live once GitHub Pages is switched on for the repository (Settings, Pages, Source: GitHub Actions).
 

@@ -64,6 +64,8 @@ jobs:
           name: web-native
           path: desktop/web
       - run: npm ci
+      - name: Test the updater (reading GitHub's answer, checksums, the Mac swap with stand-in tools)
+        run: npm test
       - run: npm run dist:linux-dir
       - name: Self-test
         run: |
@@ -99,6 +101,22 @@ jobs:
           cat "$RUNNER_TEMP/selftest/selftest.json" || true
           for f in "$RUNNER_TEMP"/selftest/*.jpg; do echo "ZTD-PICTURE-BEGIN windows-$(basename "$f" .jpg)"; base64 -w0 "$f"; echo; echo "ZTD-PICTURE-END"; done
           exit $code
+      - name: Install silently, then update over the installed copy as the updater does
+        run: |
+          exe=$(ls release/*-windows-setup.exe)
+          programs="$(cygpath -u "$LOCALAPPDATA")/Programs"
+          "$exe" /S
+          find "$programs" -maxdepth 2 -iname '*Tinvaak Dovah.exe' | tee installed.txt
+          test -s installed.txt
+          first=$(head -n 1 installed.txt)
+          before=$(stat -c %Y "$first")
+          sleep 2
+          # The updater's own flags (desktop/update.cjs) less --force-run, which would open the program here.
+          "$exe" --updated /S
+          test -f "$first"
+          after=$(stat -c %Y "$first")
+          echo "installed at $first; written again by the update: $([ "$after" -gt "$before" ] && echo yes || echo no)"
+          test "$after" -gt "$before"
       - run: ls -l release
       - uses: actions/upload-artifact@v4
         with:
@@ -146,6 +164,23 @@ jobs:
           cat "$RUNNER_TEMP/selftest/selftest.json" || true
           for f in "$RUNNER_TEMP"/selftest/*.jpg; do echo "ZTD-PICTURE-BEGIN mac-$(basename "$f" .jpg)"; base64 -i "$f"; echo; echo "ZTD-PICTURE-END"; done
           exit $code
+      - name: Test the updater's swap with the real disk image and tools
+        run: |
+          T="$RUNNER_TEMP/swap"
+          OLD="$T/Applications/Zu'u Tinvaak Dovah.app"
+          mkdir -p "$OLD/Contents"
+          echo old > "$OLD/Contents/old-version"
+          cp release/*.dmg "$T/new.dmg"
+          node -e 'require("fs").writeFileSync(process.argv[1], require("./update.cjs").MAC_SCRIPT, { mode: 0o755 })' "$T/update.sh"
+          # A process id that has already ended: the program has closed. 0: do not open the app afterwards.
+          /bin/sh "$T/update.sh" 999999 "$T/new.dmg" "$OLD" 0
+          test ! -e "$OLD/Contents/old-version"
+          test -x "$OLD/Contents/MacOS/Zu'u Tinvaak Dovah"
+          codesign --verify --deep --strict --verbose=2 "$OLD"
+          test ! -e "$T/new.dmg"
+          ls -a "$T/Applications"
+          test "$(ls -A "$T/Applications")" = "Zu'u Tinvaak Dovah.app"
+          if hdiutil info | grep -q ztd-update; then echo "the disk image is still attached"; exit 1; fi
       - run: ls -l release
       - uses: actions/upload-artifact@v4
         with:
@@ -241,6 +276,6 @@ jobs:
           ls -l out
           sed -e "s/{version}/$v/g" -e "s/{min_macos}/$MIN_MACOS/g" .github/release-notes.md > notes.md
           if [ "$KEY_KIND" = temporary ]; then
-            printf '\n**Android signing key.** This Android package is signed with a key made for this build only. To install a later version you will need to uninstall this one first, so save a backup in Settings before you do.\n' >> notes.md
+            printf '\n**Android signing key.** This Android package is signed with a key made for this build only, so Check for updates cannot install a later version over it on Android. To install a later version you will need to uninstall this one first, so save a backup in Settings before you do.\n' >> notes.md
           fi
           gh release create "v$v" out/* --target "$GITHUB_SHA" --title "Zu'u Tinvaak Dovah $v" --notes-file notes.md

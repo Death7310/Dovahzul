@@ -36,7 +36,8 @@ Items 1 to 15 arise from the Dragon Language Dictionary, Fifth Edition (Thuum.or
 | 25 | The programs for Windows, Mac and Android | Asked for by the owner 2026-12-07 ("give me the Android apk, windows exe, and the dmg for my specific mac"); built and tested (section 25) |
 | 26 | The course: teaching the language to read, in the manner of a conversation course | Asked for by the owner 2026-12-08; built (section 26); released in version 0.2.0 at the owner's word ("yes"). The six choices made by the project tapped by the owner 2026-12-09 |
 | 27 | A translator, which ruling 14.4 had ruled out | Asked for by the owner 2026-12-10 ("Let's also add a translator"); the owner chose both directions with safeguards, amending 14.4; built (section 27) |
-| 28 on | The order of sources where the game is silent (the part of A8 still open); further rulings on the language; the tasks only the owner can do | Queued |
+| 28 | An update button, so each program can update itself | Asked for by the owner 2026-12-10 ("Add an update button so it can just update remotely"); built (section 28) |
+| 29 on | The order of sources where the game is silent (the part of A8 still open); further rulings on the language; the tasks only the owner can do | Queued |
 
 ## 1. Where the dictionary is kept, and the public repository
 
@@ -380,7 +381,7 @@ Also fixed while finishing: in practice, answering a question could change the q
 **The programs** are built from the same app on GitHub's own machines by `.github/workflows/programs.yml`, tested there, and published on the repository's Releases page, once per version (`app/ARCHITECTURE.md`, section 11).
 - *Windows:* an installer for 64-bit Windows 10 and 11 (Electron). It installs for the person's account only.
 - *Mac:* one disk image for both Apple silicon and Intel Macs, macOS 13 or later. The owner's Mac could not be looked at from here, so one file was built that runs on either kind.
-- *Android:* Android 7.0 or later. It asks for no permissions, so it cannot use the internet.
+- *Android:* Android 7.0 or later. It asks for no permissions, so it cannot use the internet. (Amended by item 28: it now asks for internet access and for permission to install its own updates, both used only by the update button.)
 - *Tests:* each desktop program opens the main screens on Linux, Windows and macOS and checks that nothing is fetched from another site. The Android program is checked on an Android 15 emulator.
 
 **What the owner should know:**
@@ -481,6 +482,45 @@ Also fixed while finishing: in practice, answering a question could change the q
 - **Sense.** The draft takes the dictionary word ranked first for an English word, which may be the wrong sense. The others are offered.
 - **Small coverage.** Common English words such as "know", "go", "sleep", "can" and "because" have no word in the dictionary, so most everyday sentences have gaps. The gaps are the honest result: the game's vocabulary is small. Filling them is the forge's work, one sentence at a time, and the translator does not do it.
 - **Literal readings.** The Dragon to English reading is literal. It does not reorder words or smooth the English.
+
+## 28. The update button
+
+**Asked 2026-12-10:** "Add an update button so it can just update remotely."
+
+**What was built** (`desktop/update.cjs`, `desktop/main.cjs`, `desktop/preload.cjs`; `android/.../Updater.java`; `app/src/platform/update.ts`, `app/src/ui/settings/UpdateSection.tsx`; `app/ARCHITECTURE.md` section 14). Settings, under **Version and updates**, has a **Check for updates** button. Nothing is checked until it is pressed. When it is pressed, the program asks GitHub for the repository's latest release and says either that this is the newest version or which version is available and how big it is, with a link to what is new. A second button then does the update, after the screen has said what will happen.
+- *Windows:* the program downloads the installer, checks it, closes, and runs it silently with the installer's own update switches. The installer replaces the program and opens it again. The program is installed for the person's account only, so no administrator prompt appears.
+- *Mac:* Electron's built-in updater on the Mac (Squirrel.Mac) works only with programs signed with a paid Apple certificate, and this one is not (section 25). So the program downloads the disk image, checks it, and closes; a small script then waits for it to close, mounts the image, copies the new app beside the old one and swaps them, putting the old one back if any step fails. Then it opens the new app. If the app is running from the disk image, from a temporary location macOS moved it to, or from a folder the person cannot change, it cannot replace itself. It then downloads the image, opens it, and the person drags the app onto Applications as on first install.
+- *Android:* the app downloads the package and checks it. It also checks that the package is this app, that its version number is higher, and that it is signed with the same key as the copy installed. Then it hands the package to Android's installer, which asks the person to confirm. The first time, Android asks the person to allow the app to install updates ("Allow from this source"); the screen says where that setting is.
+- *The web version* asks its own site for a newer version through its service worker. When one has been fetched, a button reloads the page to use it.
+- Settings, practice and course progress are kept, because they are stored apart from the program's files.
+
+**Safeguards.**
+1. **Only when pressed.** No program checks at start or in the background. Every program works with no connection, as ruling 18 requires. The update button is the only thing that uses the internet, and only when the person presses it.
+2. **Only this repository.** The programs ask one address, `api.github.com/repos/Death7310/Dovahzul/releases/latest`, and download only from `github.com/Death7310/Dovahzul/releases/download/`. A file is taken only if its name carries the release's version and the right ending for the system.
+3. **A checksum on every download.** GitHub records a SHA-256 checksum for each release file. The download is checked against it and against its size, and is deleted if either differs.
+4. **The page cannot choose the file.** The page can ask the program only to check, and to install what the check offered. The program decides which file, from where and how. It answers only its own page.
+5. **On Android, the signer.** The app refuses a package not signed with its own key, and so does Android's installer.
+
+**What the checksum does not do.** The checksum comes from GitHub, the same place as the file. It catches a download that is broken or altered on the way. It does not protect against someone who takes over the repository and publishes a release: they would publish the checksum too. Research on software updaters treats that as the main risk, and the defence it proposes is signatures made with keys kept away from the server (Cappos et al. 2008, "A look in the mirror: attacks on package managers", *Proceedings of the 15th ACM Conference on Computer and Communications Security*, 565–574, doi:10.1145/1455770.1455841; Samuel et al. 2010, "Survivable key compromise in software update systems", *Proceedings of the 17th ACM CCS*, 61–72, doi:10.1145/1866307.1866315). On Android, the signer check is that defence: a release made without the private key, which is not in the repository, is refused. The Windows and Mac programs have no signing key, so on those two the repository owner's GitHub account is the only safeguard. It should be protected with two-factor sign-in. Signing the desktop programs (section 25) would close this gap.
+
+**Privacy.** Pressing the button sends one request to GitHub, and a second when the person chooses to update. GitHub sees the internet address and the program's name ("zuu-tinvaak-dovah-updater"). Nothing about the person, their settings or their progress is sent. The screen says this beside the button.
+
+**What changed in the programs.**
+- *Android* now asks for internet access and for permission to request installs. Both are used only by the button. The page still loads only the files packed inside the app, and every other request it makes is refused, as before. The WebView's Safe Browsing and usage reports are switched off, so the WebView makes no connections of its own.
+- *Windows and Mac:* the desktop self-tests on GitHub's machines now press the button. They check that the only outside requests go to `api.github.com`.
+- *Tests on GitHub's machines:*
+  - Windows: the release installer is installed silently, then updated over itself.
+  - Mac: the swap is run with the real disk image and the system's own tools, and the result must pass `codesign --verify`. Other tests make each step fail and check that the old app is kept.
+  - Android: the emulator presses the button and reads the answer on screen.
+  - Unit tests: 12 in `desktop/test/update.test.cjs` and 6 in `app/tests/update.test.ts`.
+
+**Limits, plainly.**
+- **The first update is by hand.** Version 0.2.0 has no button, so the next version has to be downloaded and installed the old way. From then on, each program can update itself.
+- **Android needs the permanent key first.** Android installs an update only if it is signed with the same key as the copy installed. Version 0.2.0 was signed with a key made for that build (checked: its certificate is not the permanent key's). So on Android, 0.2.0 must be removed before the next version is installed, with a backup saved first. In-app updates on Android will work only if the repository has the secrets `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD` before the next release. Only the owner can set them. Without them, each release has its own key and the button stops at Android's check, with a message saying to remove the old copy and install the new one.
+- **Not yet tried from one real release to the next.** Only one release exists, so no program has updated itself end to end. The tests cover each part on GitHub's machines. The first real test is the release after next.
+- **The Mac swap is new code.** It has been tested only on GitHub's Mac with a stand-in old app, not on the owner's Mac. If it fails, the old app is kept and reopened, and the release page still works.
+- **GitHub's limit.** GitHub answers about 60 requests an hour from one internet address without sign-in (GitHub's REST API documentation). Past that, the button says so.
+- **No automatic checks.** Someone who never presses the button stays on their version. Studies of how people update software find that many delay or skip updates (Vaniea & Rashidi 2016, "Tales of software updates: the process of updating software", *Proceedings of the 2016 CHI Conference on Human Factors in Computing Systems*, 3215–3226, doi:10.1145/2858036.2858303). Here that was weighed against ruling 18 and against sending nothing anywhere unasked. A check at start could be added at the owner's word.
 
 ## Evidence notes for the queued proposals
 

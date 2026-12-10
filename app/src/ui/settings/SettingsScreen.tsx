@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Settings: the two content switches (both on by default), backup and restore, and whether the browser keeps the data.
+// Settings: the two content switches (both on by default), backup and restore, whether the browser keeps the data, and updates.
 import { useEffect, useState } from 'preact/hooks';
 import {
   backupFileName,
@@ -11,6 +11,7 @@ import {
   useApp,
 } from '../../store';
 import type { PersistenceStatus } from '../../types';
+import { UpdateSection } from './UpdateSection';
 
 const PERSIST_TEXT: Record<PersistenceStatus, string> = {
   granted: 'The browser has promised to keep this app\'s data.',
@@ -107,11 +108,12 @@ export function SettingsScreen() {
         </p>
       ) : null}
 
-      <h2>Version</h2>
+      <h2>Version and updates</h2>
       <p class="muted">
         App {__APP_VERSION__} · data {packs.manifest.version} · {packs.manifest.counts.entries} entries
         {packs.manifest.counts.gameTexts ? ` · ${packs.manifest.counts.gameTexts} inscriptions` : ''}
       </p>
+      <UpdateSection />
     </section>
   );
 }

@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The Windows and Mac program: the app's own files, served from inside the program at app://zuu-tinvaak-dovah/,
-// shown in one window. Nothing is fetched from the network; a link to another site opens in the system browser.
+// shown in one window. The page fetches nothing from the network; a link to another site opens in the system browser.
+// The one use of the network is "Check for updates" in Settings, and only when the person presses it (update.cjs).
 'use strict';
-const { app, BrowserWindow, nativeTheme, net, protocol, session, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeTheme, net, protocol, session, shell } = require('electron');
+const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const updater = require('./update.cjs');
 
 const HOST = 'zuu-tinvaak-dovah';
 const ORIGIN = `app://${HOST}`;
@@ -57,7 +60,7 @@ function createWindow() {
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#16181d' : '#f6f4ef',
     show: false,
     autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, preload: path.join(__dirname, 'preload.cjs') },
   });
   win.once('ready-to-show', () => win.show());
   win.on('closed', () => {
@@ -79,6 +82,86 @@ app.on('web-contents-created', (_event, contents) => {
     return { action: 'deny' };
   });
   contents.on('will-attach-webview', (event) => event.preventDefault());
+});
+
+/* ---------- Updating, only when the person asks (docs/decisions-log.md item 28) ---------- */
+
+/** The release found by the last check. The page can ask to install it, but never names a file or an address. */
+let offered = null;
+let updating = false;
+const netFetch = (url, init) => net.fetch(url, init);
+
+/** How this program can install the release: by the Windows installer, by replacing the Mac app, by opening the disk image, or only by opening the release page. */
+function howToInstall(release) {
+  if (!release.asset) return 'page';
+  if (process.platform === 'win32') return 'installer';
+  if (process.platform === 'darwin') return updater.macCanReplace(updater.macBundle(app.getPath('exe'))) ? 'replace' : 'manual';
+  return 'page';
+}
+
+const fromOwnPage = (event) => typeof event.senderFrame?.url === 'string' && event.senderFrame.url.startsWith(`${ORIGIN}/`);
+const failed = (e, fallback) => ({ stage: 'error', message: e instanceof updater.UpdateError ? e.message : fallback });
+
+ipcMain.handle('update:check', async (event) => {
+  if (!fromOwnPage(event)) return { stage: 'error', message: 'Refused.' };
+  try {
+    const r = await updater.check({ fetch: netFetch, current: app.getVersion(), platform: process.platform });
+    offered = r.newer ? r : null;
+    if (!r.newer) return { stage: 'current', version: app.getVersion(), latest: r.version };
+    return { stage: 'available', version: r.version, size: r.asset ? r.asset.size : null, how: howToInstall(r), page: r.page };
+  } catch (e) {
+    return failed(e, 'The check failed. Try again later.');
+  }
+});
+
+ipcMain.handle('update:install', async (event) => {
+  if (!fromOwnPage(event)) return { stage: 'error', message: 'Refused.' };
+  const r = offered;
+  if (!r) return { stage: 'error', message: 'Check for updates first.' };
+  const how = howToInstall(r);
+  if (how === 'page') {
+    openOutside(r.page);
+    return { stage: 'done', message: 'The release page is open in your browser.' };
+  }
+  if (updating) return { stage: 'error', message: 'The update is already downloading.' };
+  updating = true;
+  try {
+    const dir = how === 'manual' ? app.getPath('downloads') : fs.mkdtempSync(path.join(app.getPath('temp'), 'ztd-update-'));
+    const dest = path.join(dir, r.asset.name);
+    await updater.download({
+      fetch: netFetch,
+      asset: r.asset,
+      dest,
+      onProgress: (received, total) => {
+        if (!event.sender.isDestroyed()) event.sender.send('update:progress', { stage: 'downloading', received, total });
+      },
+    });
+    const closing = `Installing version ${r.version}. The program closes now and opens again when it is done.`;
+    if (how === 'installer') {
+      spawn(dest, updater.WINDOWS_INSTALLER_ARGS, { detached: true, stdio: 'ignore' }).unref();
+      setTimeout(() => app.quit(), 800);
+      return { stage: 'installing', message: closing };
+    }
+    if (how === 'replace') {
+      const script = path.join(dir, 'update.sh');
+      fs.writeFileSync(script, updater.MAC_SCRIPT, { mode: 0o755 });
+      const log = fs.openSync(path.join(dir, 'update.log'), 'a');
+      spawn('/bin/sh', [script, String(process.pid), dest, updater.macBundle(app.getPath('exe')), '1'], { detached: true, stdio: ['ignore', log, log] }).unref();
+      setTimeout(() => app.quit(), 800);
+      return { stage: 'installing', message: closing };
+    }
+    const problem = await shell.openPath(dest);
+    return {
+      stage: 'done',
+      message: problem
+        ? `Version ${r.version} is saved in your Downloads folder as ${r.asset.name}. Open it, quit this program, and drag Zu'u Tinvaak Dovah onto Applications, choosing Replace.`
+        : `Version ${r.version} is open from your Downloads folder. Quit this program, then drag Zu'u Tinvaak Dovah onto Applications and choose Replace.`,
+    };
+  } catch (e) {
+    return failed(e, 'The update failed. Try again later.');
+  } finally {
+    updating = false;
+  }
 });
 
 app.on('second-instance', () => {
@@ -177,6 +260,18 @@ async function selfTest(w, outDir) {
     await picture('translate');
     await go('#/word/pahklok');
     await until('a word page opens', `(document.querySelector('main h1') || {}).textContent === 'Pahklok' && 'Pahklok'`);
+    // "Check for updates" asks GitHub, and only GitHub. GitHub may limit requests from shared build machines; that answer counts too.
+    const before = outside.length;
+    await go('#/settings');
+    await until('Settings offers Check for updates', `[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === 'Check for updates') && 'yes'`);
+    await js(`[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Check for updates').click(); true`);
+    await until(
+      'pressing it gets an answer from GitHub',
+      `(() => { const s = document.querySelector('.update-status'); const t = s ? s.textContent : ''; return /newest version|is available|limiting requests/.test(t) && t; })()`,
+      30000,
+    );
+    const asked = outside.splice(before);
+    checks.push({ what: 'the check asked api.github.com and nothing else', ok: asked.every((u) => u.startsWith('https://api.github.com/')), got: asked });
     await until('settings are kept on the device', `(localStorage.setItem('ztd.selftest', '1'), localStorage.getItem('ztd.selftest') === '1' && (localStorage.removeItem('ztd.selftest'), 'yes'))`);
   } catch (e) {
     checks.push({ what: 'the self-test ran to the end', ok: false, got: String(e) });

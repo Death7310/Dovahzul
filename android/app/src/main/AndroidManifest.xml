@@ -1,12 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- SPDX-License-Identifier: GPL-3.0-or-later. No permissions: the program cannot use the internet. -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later.
+     The internet and installing packages are used only by "Check for updates", when the person presses it (Updater.java,
+     docs/decisions-log.md item 28). The page itself reaches nothing outside the program. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Only an app signed with this app's key may report on an update to it. -->
+    <permission
+        android:name="io.github.death7310.zuutinvaakdovah.permission.UPDATE_STATUS"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="io.github.death7310.zuutinvaakdovah.permission.UPDATE_STATUS" />
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/Theme.Ztd">
+        <meta-data android:name="android.webkit.WebView.EnableSafeBrowsing" android:value="false" />
+        <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density"

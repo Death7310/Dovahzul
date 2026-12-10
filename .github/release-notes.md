@@ -14,10 +14,12 @@ An unofficial, free reader, reference and course for the dragon language of *Sky
 - **Windows:** if "Windows protected your PC" appears, choose More info, then Run anyway. The program installs for your account only and adds a Start menu entry.
 - **Mac:** open the `.dmg` and drag the app into Applications. Open it once: macOS says it cannot check the app. Choose Done, then go to System Settings, Privacy & Security, scroll to Security, choose Open Anyway and confirm.
 
-The Android program asks for no permissions and cannot use the internet. The desktop programs load nothing from the internet; a link to another site opens in your browser.
+**Updating.** From this version on, open Settings, Version and updates, and press Check for updates. The program asks GitHub whether there is a newer version, says what it will do, and then downloads it, checks it against GitHub's checksum and installs it. Your settings and progress are kept. On a Mac running the app from the disk image, it opens the new disk image for you to drag across instead. This version itself must be installed by hand, because earlier versions have no such button.
+
+The programs use the internet only when you press Check for updates, and then only to ask GitHub. GitHub sees your internet address; nothing else is sent. For that button, the Android program asks for internet access and for permission to install its own updates. A link to another site opens in your browser.
 
 Your settings, practice and course progress are kept separately in each program. To move them, use Settings, Save a backup file, and Restore on the other device.
 
-**Coming from version 0.1.0 on Android.** Version 0.1.0 was signed with a key made for that build only, so Android will not install this version over it. Save a backup in its Settings, remove 0.1.0, install this one, then restore the backup. On Windows and Mac, install over the old version as usual; nothing is lost.
+**Coming from version 0.2.0 or earlier on Android.** Those versions were each signed with a key made for that build only, so Android will not install this version over them. Save a backup in Settings, remove the old version, install this one, then restore the backup. On Windows and Mac, install over the old version as usual; nothing is lost.
 
 Sources and licences are listed under About in the program, and in `NOTICE.md` in this repository.

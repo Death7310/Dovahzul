@@ -194,6 +194,11 @@ try {
     await shot('translate-dragon');
 
     await go('/settings');
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    await page.getByRole('button', { name: 'Check for updates' }).click();
+    await page.locator('.update-status').filter({ hasText: /\S/ }).waitFor({ timeout: 10000 }).catch(() => undefined);
+    const updateSaid = (await page.locator('.update-status').textContent()) ?? '';
+    check(/^You have the newest version/.test(updateSaid), `${view.name}: Check for updates asks the app's own site and answers (${updateSaid})`);
     await shot('settings');
     const before = await page.evaluate(() => document.title);
     await page.getByLabel(/This project's additions/).uncheck();

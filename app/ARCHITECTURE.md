@@ -95,8 +95,8 @@ The service worker precaches the app and all packs. After the first visit the ap
 
 `npm run build:native` builds the same app into `dist-native/` without the service worker, for the programs, which carry their files with them.
 
-- **Windows and Mac** (`../desktop/`): Electron. `main.cjs` serves `dist-native` from inside the program at `app://zuu-tinvaak-dovah/`, a private origin, so fetch, storage and the content security policy work as on the web. It opens one window, sends links to other sites to the system browser, refuses every permission request, and loads nothing from the network. Built by electron-builder: an NSIS installer for 64-bit Windows, and one `.dmg` for both kinds of Mac (universal), ad-hoc signed. With `ZTD_SELFTEST=<folder>` set, the program opens the main screens and a course lesson, checks them, saves pictures and a report, and quits.
-- **Android** (`../android/`): one Java activity with a WebView. Requests for `https://appassets.androidplatform.net/` are answered from the packed files; any other request is refused, and the program asks for no permissions, so it cannot use the internet. Saving a backup goes through the system's "save to" picker; restoring through its file picker. From Android 11 the page is drawn edge to edge and kept clear of the system bars and the keyboard. Android 7.0 or later.
+- **Windows and Mac** (`../desktop/`): Electron. `main.cjs` serves `dist-native` from inside the program at `app://zuu-tinvaak-dovah/`, a private origin, so fetch, storage and the content security policy work as on the web. It opens one window, sends links to other sites to the system browser, refuses every permission request, and loads nothing from the network; the only outside request it makes is the update check, when the button is pressed (section 14). Built by electron-builder: an NSIS installer for 64-bit Windows, and one `.dmg` for both kinds of Mac (universal), ad-hoc signed. With `ZTD_SELFTEST=<folder>` set, the program opens the main screens and a course lesson, checks them, saves pictures and a report, and quits.
+- **Android** (`../android/`): one Java activity with a WebView. Requests for `https://appassets.androidplatform.net/` are answered from the packed files; any other request from the page is refused. The program asks for internet access and for permission to request installs, used only by the update check (section 14). Saving a backup goes through the system's "save to" picker; restoring through its file picker. From Android 11 the page is drawn edge to edge and kept clear of the system bars and the keyboard. Android 7.0 or later.
 - **The workflow** `.github/workflows/programs.yml` builds and tests all three on GitHub's machines: the desktop program on Linux, Windows and a Mac with its self-test; the Android program on an Android 15 emulator, checked by the text on screen. Then it publishes a release named after the version in `package.json`, once per version. The Android key is permanent when the repository has the secrets `ANDROID_KEYSTORE_B64` and `ANDROID_KEYSTORE_PASSWORD`; otherwise each build makes its own.
 
 ## 12. The course (`src/engine/course.ts`, `exercises.ts`, `schedule.ts`; `src/ui/learn/`)
@@ -168,3 +168,43 @@ The last text in each direction, and the choices for the current English text, a
 
 **Tests.** `tests/translate.test.ts` covers the rulings as functions, 14 sentences with their drafts, gaps, names, choices and ni. For every word of a set of drafts it checks that `analyseToken` explains the word and that the read-back leaves nothing unexplained. `tests/smoke.mjs` drafts, chooses, names, reads back and reads a shout, at phone and desktop width.
 
+## 14. Updates (`src/platform/update.ts`, `src/ui/settings/UpdateSection.tsx`; `../desktop/update.cjs`; `../android/.../Updater.java`)
+
+Why, with safeguards, sources and limits: `docs/decisions-log.md` item 28.
+
+**One interface, three back ends.** `getUpdater()` returns an `Updater` (`kind`, `check()`, `install()`, `subscribe(listener)`) or `null`, chosen in this order:
+
+1. `window.ztdDesktop`, put there by `desktop/preload.cjs` (context isolation; IPC channels `update:check`, `update:install`, `update:progress`).
+2. `window.ZtdAndroid` when it has `checkUpdate` and `installUpdate`; states arrive as `ztd-update` events on `window`, sent by `MainActivity` from `Updater.java`.
+3. The service worker on the web: `registration.update()`; a worker installing or waiting counts as a new version, and installing it is a reload.
+
+Every back end reports the same `UpdateState`: `idle`, `checking`, `current`, `available` (version, size, `how`, release page), `downloading`, `installing`, `done`, `error` (message, release page). `how` says what the second button will do: `installer` (Windows), `replace` (Mac, in place), `manual` (Mac, when it cannot replace itself), `android`, `page` (no file for this system), `reload` (web). `UpdateSection` shows the plan in words before the button that carries it out.
+
+**The desktop program** (`update.cjs`, pure and unit-tested; `main.cjs`, the IPC handlers).
+
+- `check()` fetches `releases/latest`. `readRelease()` takes the asset named `Zuu-Tinvaak-Dovah-<version><suffix>` only if it has a `sha256:` digest, a positive size and a download address under the repository's own releases. Rate limits (403 with no requests remaining, or 429), a missing release (404) and no connection each get their own message.
+- `download()` streams the file to a temporary folder, hashes it as it goes, and deletes it if the size or hash differs.
+- *Windows:* the installer runs detached with `--updated /S --force-run` (electron-builder's NSIS update switches: wait for the program to close, install silently, start it again); the program quits.
+- *Mac:* `macBundle()` finds the `.app` from the executable path. `macCanReplace()` refuses `/Volumes/`, App Translocation and folders that cannot be written. If it can replace itself, `MAC_SCRIPT` is written to the temporary folder and run detached by `/bin/sh` with a log. The script:
+  1. waits for the program's process to end;
+  2. attaches the image without showing it;
+  3. copies the app with `ditto` to `<target>.new`;
+  4. renames the old app aside and the new one in, renaming back on failure;
+  5. detaches the image, removes it and the old app, and opens the new app.
+
+  Otherwise the image is saved to Downloads and opened.
+- The handlers answer only frames whose address starts with the program's own origin. `install` acts only on the release the last `check` offered.
+
+**The Android program** (`Updater.java`, on a background thread).
+
+- It checks and picks the asset the same way, then downloads with a SHA-256 check.
+- It reads the package with `PackageManager.getPackageArchiveInfo` and requires the same package name, a higher version code and the same signing certificates as the installed app.
+- It needs "install unknown apps" for this app; without it, the settings screen for it opens.
+- It commits a `PackageInstaller` session whose status comes back to a receiver registered with a signature-level permission (and not exported, on Android 13 and later). `STATUS_PENDING_USER_ACTION` opens Android's confirmation; a signing conflict gets a plain message.
+
+**Tests.**
+
+- `desktop/test/update.test.cjs` (`npm test` in `desktop/`, 12): versions, asset choice and refusals, messages, the download check, the Mac bundle path, the Windows switches, and the Mac script with stand-in `hdiutil`, `ditto` and `open` (success, waiting for the process, a failed copy and a failed attach keep the old app).
+- `app/tests/update.test.ts` (6): `getUpdater()` choices and the state flow.
+- `tests/smoke.mjs` presses the button on the web build.
+- The workflow presses it in the desktop self-test (only `api.github.com` may be asked) and on the Android emulator. It also installs the Windows installer silently and updates over it, and runs the Mac script against the real disk image, checking the result with `codesign --verify --deep --strict`.

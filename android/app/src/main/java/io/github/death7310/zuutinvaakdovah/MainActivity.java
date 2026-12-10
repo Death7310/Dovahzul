@@ -1,12 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The Android program: the app's own files, packed inside the program, shown in a WebView at
 // https://appassets.androidplatform.net/ (a name reserved for apps; nothing is fetched from it, every request is
-// answered from the packed files here). The program has no permission to use the internet.
+// answered from the packed files here, and any other address is refused). The page fetches nothing from the network.
+// The one use of the internet is "Check for updates" in Settings, and only when the person presses it (Updater.java).
 package io.github.death7310.zuutinvaakdovah;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.res.Configuration;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -49,6 +53,14 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private String pendingSave;
+    private Updater updater;
+    /** Android's installer reporting on an update; only an app signed with this app's key can send it (Updater.PERMISSION). */
+    private final BroadcastReceiver updateStatus = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (updater != null) updater.onStatus(intent);
+        }
+    };
 
     @Override
     protected void onCreate(Bundle state) {
@@ -64,10 +76,18 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setGeolocationEnabled(false);
         s.setSupportMultipleWindows(false);
+        // With the internet permission (for updates only), the page still reaches nothing: no Safe Browsing lookups either.
+        if (Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(false);
 
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
         web.addJavascriptInterface(new Bridge(), "ZtdAndroid");
+        updater = new Updater(this, state -> runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.dispatchEvent(new CustomEvent('ztd-update',{detail:" + state + "}));", null);
+        }));
+        IntentFilter statusFilter = new IntentFilter(Updater.STATUS);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(updateStatus, statusFilter, Updater.PERMISSION, null, Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(updateStatus, statusFilter, Updater.PERMISSION, null);
         web.setDownloadListener((url, userAgent, disposition, mime, length) -> saveDownload(url));
 
         // From Android 11 the page is drawn edge to edge and kept clear of the system bars and the keyboard here.
@@ -131,6 +151,8 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        unregisterReceiver(updateStatus);
+        if (updater != null) updater.close();
         if (web != null) web.destroy();
         super.onDestroy();
     }
@@ -216,6 +238,18 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** "Check for updates": the answer comes back as a 'ztd-update' event. */
+        @JavascriptInterface
+        public void checkUpdate() {
+            updater.check();
+        }
+
+        /** Installs the release the last check found; the page cannot name another. */
+        @JavascriptInterface
+        public void installUpdate() {
+            updater.install();
+        }
+
         @JavascriptInterface
         public void saveText(String name, String text) {
             runOnUiThread(() -> {
