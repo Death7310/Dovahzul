@@ -16,6 +16,7 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -82,9 +83,13 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
         web.addJavascriptInterface(new Bridge(), "ZtdAndroid");
-        updater = new Updater(this, json -> runOnUiThread(() -> {
-            if (web != null) web.evaluateJavascript("window.dispatchEvent(new CustomEvent('ztd-update',{detail:" + json + "}));", null);
-        }));
+        updater = new Updater(this, json -> {
+            // One line per state (stage, versions, sizes, messages; nothing about the person), for bug reports and the CI check.
+            Log.i("ZtdUpdate", json.toString());
+            runOnUiThread(() -> {
+                if (web != null) web.evaluateJavascript("window.dispatchEvent(new CustomEvent('ztd-update',{detail:" + json + "}));", null);
+            });
+        });
         IntentFilter statusFilter = new IntentFilter(Updater.STATUS);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(updateStatus, statusFilter, Updater.PERMISSION, null, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(updateStatus, statusFilter, Updater.PERMISSION, null);

@@ -63,16 +63,32 @@ check '#/translate?q=I%20am%20the%20Dragonborn.' "los Dovahkiin." translate
 # Check for updates: asks GitHub and shows the answer. GitHub may limit requests from shared build machines; that answer counts too.
 adb shell "am start -S -W -n $PKG/.MainActivity --es route '#/settings'" >/dev/null
 sleep 3
+adb logcat -c
 if tap_text "Check for updates"; then
-  said=""
-  for _ in $(seq 1 30); do
-    sleep 1
-    said=$(screen | grep -oE 'newest version \([0-9.]+\)|Version [0-9.]+ is available|limiting requests|Could not reach GitHub' | head -n 1)
-    [ -n "$said" ] && break
+  # Waits by the clock, not by tries: each reading of the screen takes a few seconds. The page may split a sentence into
+  # several text nodes ("Version ", "0.3.0", " is available"), so only phrases inside one node are matched.
+  said=""; err=""; texts=""; start=$SECONDS
+  while [ $((SECONDS - start)) -lt 120 ]; do
+    sleep 2
+    out=$(adb shell uiautomator dump /sdcard/ui.xml 2>&1)
+    if printf '%s' "$out" | grep -q "dumped to"; then
+      err=""; xml=$(adb shell cat /sdcard/ui.xml)
+      said=$(printf '%s' "$xml" | grep -oE 'newest version|is available|limiting requests|Could not reach GitHub' | head -n 1)
+      texts=$(printf '%s' "$xml" | grep -o 'text="[^"]*"' | grep -v 'text=""' | tail -n 6 | tr '\n' ' ')
+      [ -n "$said" ] && break
+    else
+      err=$(printf '%s' "$out" | tr '\n' ' ')
+    fi
   done
+  waited=$((SECONDS - start))
+  echo "--- the app's update states (logcat):"; adb logcat -d -v time -s ZtdUpdate:I | tail -n 6
   case "$said" in
-    "newest version"*|*"is available"|"limiting requests") echo "ok   Check for updates answers: $said" ;;
-    *) echo "FAIL Check for updates: ${said:-no answer}"; fail=1 ;;
+    "newest version"|"is available"|"limiting requests") echo "ok   Check for updates answers after ${waited} s: $said" ;;
+    *)
+      echo "FAIL Check for updates: ${said:-no answer seen} after ${waited} s"
+      [ -n "$err" ] && echo "     last error reading the screen: $err"
+      echo "     last text read from the screen: ${texts:-none}"
+      fail=1 ;;
   esac
 else
   echo "FAIL Check for updates: the button was not found"; fail=1
